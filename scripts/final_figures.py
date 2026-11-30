@@ -931,6 +931,93 @@ def snapshots_by_fraction(outputs: Path, out: Path, field: str = "buoyancy", ste
     return written
 
 
+# --- 10b. appendix: The Well's released checkpoints rolled out (visualize_rollouts.py --released) ----------------------
+
+RELEASED_LABELS = {"cnext_unet": "released CNextU-Net", "tfno": "released TFNO"}
+
+
+def released_snapshots(outputs: Path, out: Path, field: str = "buoyancy", steps: tuple[int, ...] = (1, 12, 30)
+                       ) -> list[str]:
+    """Per released snapshot file: (a) the true flow and each released checkpoint's rollout at `steps`, one row
+    each, and (b) the one-step error |prediction - truth| of persistence and each released checkpoint, with the
+    frame's VRMSE (physical fields) in every prediction panel's title."""
+    import json
+
+    from rbbench.metrics.well_metric import vrmse_reference
+    from rbbench.solver_grid import LX, LY, gauss_nodes, x_grid
+    from rbbench.visuals import RELEASED_PREFIX, released_snapshot_files
+
+    written = []
+    for npz in released_snapshot_files(outputs / "visuals"):
+        d = np.load(npz)
+        meta = json.loads(str(d["meta"]))
+        fi = meta["fields"].index(field)
+        stored = [int(s) for s in d["steps"]]
+        cols = [s for s in steps if s in stored]
+        models = [m for m in RELEASED_LABELS if m in d.files]
+        if not cols or not models or 1 not in stored:
+            continue
+        truth = d["truth"][..., fi]                                         # [S, X, Y]
+        x, y = x_grid(truth.shape[1], LX), gauss_nodes(truth.shape[2], LY)
+        wall = min(8, truth.shape[2] // 8)                                  # colour scale from the interior rows
+        vmin, vmax = (float(v) for v in np.percentile(truth[:, :, wall:truth.shape[2] - wall], [1, 99]))
+        k1 = stored.index(1)
+        errors = {"persistence": np.abs(d["last_input"][..., fi] - truth[k1])}
+        errors.update({m: np.abs(d[m][k1, ..., fi] - truth[k1]) for m in models})
+        emax = float(max(np.percentile(e, 99.5) for e in errors.values()))
+
+        def score(pred, k):
+            return float(vrmse_reference(pred[..., None], truth[k][..., None])[0])
+
+        left, right, gap, title_h, cbar_h = 0.05, 0.05, 0.1, 0.17, 0.42
+        pw = (FULL - left - right - (len(cols) - 1) * gap) / len(cols)
+        ph = pw * LY / LX
+        rows_a, head = 1 + len(models), 0.2
+        H = rows_a * (ph + title_h) + cbar_h + head + (ph + title_h) + cbar_h
+        fig = plt.figure(figsize=(FULL, H))
+
+        def panel(top: float, col: int, img, title, cmap, lo, hi):
+            ax = fig.add_axes(((left + col * (pw + gap)) / FULL, (H - top - title_h - ph) / H, pw / FULL, ph / H))
+            mesh = ax.pcolormesh(x, y, img.T, shading="nearest", cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
+            ax.set_aspect("equal")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.grid(False)
+            for side in ax.spines.values():
+                side.set_visible(False)
+            ax.set_title(title, fontsize=7.5, pad=2)
+            return mesh
+
+        def colorbar(mesh, bottom: float, label: str):
+            cax = fig.add_axes(((FULL - 0.4 * FULL) / 2 / FULL, (H - bottom) / H, 0.4 * FULL / FULL, 0.07 / H))
+            cb = fig.colorbar(mesh, cax=cax, orientation="horizontal")
+            cb.set_label(label, fontsize=7)
+            cb.ax.tick_params(labelsize=6.5)
+            cb.outline.set_visible(False)
+
+        name = "Buoyancy $b$" if field == "buoyancy" else ff.FIELD_LABELS.get(field, field)
+        mesh = None
+        for j, s in enumerate(cols):
+            k = stored.index(s)
+            mesh = panel(0.0, j, truth[k], f"{'(a) ' if j == 0 else ''}true flow, step {s}", "inferno", vmin, vmax)
+            for i, m in enumerate(models, start=1):                         # the column's step is in the top row
+                pred = d[m][k, ..., fi]
+                panel(i * (ph + title_h), j, pred, f"{RELEASED_LABELS[m]} (VRMSE {score(pred, k):.2f})",
+                      "inferno", vmin, vmax)
+        colorbar(mesh, rows_a * (ph + title_h) + 0.25, name)
+        top_b = rows_a * (ph + title_h) + cbar_h + head
+        for j, (m, err) in enumerate(errors.items()):
+            pred = d["last_input"][..., fi] if m == "persistence" else d[m][k1, ..., fi]
+            label = "persistence" if m == "persistence" else RELEASED_LABELS[m]
+            mesh = panel(top_b, j, err, f"{'(b) ' if j == 0 else ''}{label} (VRMSE {score(pred, k1):.2f})",
+                         "viridis", 0.0, emax)
+        colorbar(mesh, top_b + ph + title_h + 0.25, "One-step error $|\\hat b - b|$, step 1" if field == "buoyancy"
+                 else f"One-step error, {name}, step 1")
+        written += rf.save(fig, out, f"fig_released_snapshots_{npz.stem.removeprefix(RELEASED_PREFIX)}",
+                           pdf_dpi=300)
+    return written
+
+
 # --- 11. appendix: The Well's AViT as released against the corrected AViT (D32) ---------------------------------------
 
 def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", threshold: float = 1.0,
@@ -1052,6 +1139,7 @@ def main() -> int:
                     + sum((rf.training(outputs, runs, out, fraction=f, name=f"fig_training_f{int(f * 100):03d}")
                            for f in FRACS), []))
     written += snapshots_by_fraction(outputs, out)
+    written += released_snapshots(outputs, out)
     if not all_runs.empty:
         written += avit_fix(outputs, all_runs, out)
     for npz, tag in snapshot_files(outputs / "visuals"):    # steps 1, 12, 30 per fraction (old unsuffixed names skipped)

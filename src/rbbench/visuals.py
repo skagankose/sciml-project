@@ -7,6 +7,9 @@ same rollout do not overwrite each other: `rollout_<file>__<index>__s<start>__f<
 
 Files written before the stem carried them (`rollout_<file>__<index>__s<start>.npz`; the mid-project report's
 10% / 4 h / seed 0 snapshots) are read from their stored metadata and get the stem a new file of that set would get.
+
+The Well's released checkpoints (`visualize_rollouts.py --released`) go to `released_<file>__<index>__s<start>.npz`:
+they have no fraction, checkpoint or seed of ours, and the other prefix keeps them out of `snapshot_files`.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import numpy as np
 from rbbench.solver_grid import rollout_name
 
 PREFIX = "rollout_"
+RELEASED_PREFIX = "released_"
 
 
 def snapshot_stem(traj_id: str, start: int, fraction: float, label: str, seed: int) -> str:
@@ -28,6 +32,16 @@ def snapshot_stem(traj_id: str, start: int, fraction: float, label: str, seed: i
 
 def snapshot_path(visuals_dir: Path, traj_id: str, start: int, fraction: float, label: str, seed: int) -> Path:
     return Path(visuals_dir) / f"{PREFIX}{snapshot_stem(traj_id, start, fraction, label, seed)}.npz"
+
+
+def released_snapshot_path(visuals_dir: Path, traj_id: str, start: int) -> Path:
+    """The released checkpoints' snapshot file, e.g. released_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.npz."""
+    return Path(visuals_dir) / f"{RELEASED_PREFIX}{rollout_name(traj_id, start)}.npz"
+
+
+def released_snapshot_files(visuals_dir: Path) -> list[Path]:
+    visuals_dir = Path(visuals_dir)
+    return sorted(visuals_dir.glob(f"{RELEASED_PREFIX}*.npz")) if visuals_dir.exists() else []
 
 
 def read_meta(npz: Path) -> dict:

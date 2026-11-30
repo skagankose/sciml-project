@@ -6,6 +6,8 @@
 # draws them on the Mac after cluster/pull.sh.
 #   sbatch cluster/slurm/visualize_cpu.sbatch                                          # 10% / 4 h / seed 0
 #   sbatch --export=ALL,VIS_ARGS="--fraction 1.0" cluster/slurm/visualize_cpu.sbatch   # 100% / 4 h / seed 0
+#   sbatch --export=ALL,VIS_ARGS="--released cnext_unet tfno" cluster/slurm/visualize_cpu.sbatch   # The Well's
+#     released checkpoints (TFNO with its paper-era forward); writes outputs/visuals/released_*.npz
 #SBATCH --job-name=rb4-visualize
 #SBATCH --partition=gpu
 #SBATCH --account=eecs195221_class_gpu

@@ -926,3 +926,12 @@ still differs from it, and which items are deferred, is in `docs/abstract_alignm
   owner's fork (clone `~/Desktop/repositories/the_well`, branch `fix-avit-2d-axial-attention`). One-line
   permutation fix plus a regression test for 2-D and 3-D axial mixing; fails on master in 2-D, passes with the fix;
   ruff clean. `docs/report_notes.md` section 17.
+* 2026-11-30: released checkpoints' snapshots for the final report's appendix (owner). `visualize_rollouts.py
+  --released cnext_unet tfno` rolls out The Well's released CNextU-Net and TFNO, loaded as in the pipeline check
+  (pinned revision and SHA-256; the released TFNO with the paper-era forward it was trained with, kept as it is), on
+  the same two test trajectories and start as our snapshots, into `outputs/visuals/released_<file>__<index>__s<start>.npz`
+  (`rbbench.visuals.released_snapshot_path`; the prefix keeps them out of our runs' snapshot sets).
+  `final_figures.released_snapshots` draws `fig_released_snapshots_<rollout>`: buoyancy of the true flow and both
+  released models at steps 1 / 12 / 30, and the one-step error |b̂ − b| of persistence and both, with each panel's
+  VRMSE. Job: `sbatch --export=ALL,VIS_ARGS="--released cnext_unet tfno" cluster/slurm/visualize_cpu.sbatch`
+  (`cluster/README.md` section 8). Tests: `tests/test_released_snapshots.py`. 236 pass; smoke passes.

@@ -12,7 +12,13 @@ trajectory) and the figure can be drawn on the Mac (`scripts/findings.py` -> `ro
     python scripts/visualize_rollouts.py --regimes 1e8,1 1e10,1 --start 80 --label 4h --fraction 0.1 --seed 0
     python scripts/visualize_rollouts.py --fraction 1.0                # the 100% models; the 10% files stay
     python scripts/visualize_rollouts.py --manifest tasks/train.jsonl tasks/train_avit_fixed.jsonl   # + avit_fixed
+    python scripts/visualize_rollouts.py --released cnext_unet tfno    # The Well's released checkpoints
 A file holds the models of its manifests only: pass every manifest whose models it should keep.
+
+With --released, The Well's released checkpoints are rolled out instead of our runs, loaded as in the pipeline
+check (rbbench.released: pinned revision and SHA-256; the released TFNO with the forward pass it was trained with,
+which skips its Fourier layers). They go to outputs/visuals/released_<file>__<index>__s<start>.npz, with the same
+true flow and steps as our snapshot files; --manifest, --label, --fraction and --seed are then ignored.
 """
 from __future__ import annotations
 
@@ -44,6 +50,8 @@ def main() -> int:
     ap.add_argument("--fraction", type=float, default=0.1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--released", nargs="+", choices=["cnext_unet", "tfno"],
+                    help="roll out The Well's released checkpoints instead of our runs")
     args = ap.parse_args()
 
     import torch
@@ -53,7 +61,7 @@ def main() -> int:
     from rbbench.evaluate import _physical, model_predictor
     from rbbench.rollout import rollout
     from rbbench.sweep import read_jsonl
-    from rbbench.visuals import snapshot_path
+    from rbbench.visuals import released_snapshot_path, snapshot_path
 
     dataset_dir = Path(args.data_root) / "datasets" / "rayleigh_benard"
     out_root = Path(args.output_root)
@@ -63,15 +71,27 @@ def main() -> int:
     horizon = cohort["rollout_steps"]
     steps = [s for s in STEPS if s <= horizon]
     device = torch.device(args.device)
-    rows = [r for m in args.manifest for r in read_jsonl(Path(m))
-            if abs(r["fraction"] - args.fraction) < 1e-9 and r["seed"] == args.seed
-            and (out_root / "runs" / r["run_id"] / f"checkpoint_{args.label}.pt").exists()]
-    if not rows:
-        raise SystemExit("no finished runs with that fraction, seed and checkpoint")
     models = {}
-    for r in rows:
-        cfg, model, _ = load_run_model(out_root / "runs" / r["run_id"], args.label, device)
-        models[r["model"]] = (model_predictor(model.eval(), device, cfg["train"]["precision"]), r["run_id"])
+    if args.released:
+        from rbbench.config import load_config
+        from rbbench.released import fetch, load_released
+
+        for name in args.released:
+            cfg = load_config(name, "main", "full")
+            fetched = fetch(name)
+            model = load_released(name, cfg, fetched)                   # paper-era forward for TFNO, as evaluated
+            models[name] = (model_predictor(model.to(device), device, "fp32"),
+                            {**{k: fetched[k] for k in ("repo_id", "revision", "sha256")},
+                             "forward": model.released_forward or "pinned the_well"})
+    else:
+        rows = [r for m in args.manifest for r in read_jsonl(Path(m))
+                if abs(r["fraction"] - args.fraction) < 1e-9 and r["seed"] == args.seed
+                and (out_root / "runs" / r["run_id"] / f"checkpoint_{args.label}.pt").exists()]
+        if not rows:
+            raise SystemExit("no finished runs with that fraction, seed and checkpoint")
+        for r in rows:
+            cfg, model, _ = load_run_model(out_root / "runs" / r["run_id"], args.label, device)
+            models[r["model"]] = (model_predictor(model.eval(), device, cfg["train"]["precision"]), r["run_id"])
     n_in = cfg["task"]["n_steps_input"]
     fd, _ = full_trajectory_dataset(dataset_dir, "test", n_in)
     refs = {ref.id: ref for ref in list_trajectories(dataset_dir, "test")}
@@ -93,10 +113,14 @@ def main() -> int:
             timing[name] = time.perf_counter() - tic
             out[name] = _physical(fd.norm, pred[[s - 1 for s in steps]]).numpy().astype(np.float32)
         meta = {"traj_id": entry["id"], "rayleigh": ra, "prandtl": pr, "start": t0, "steps": steps,
-                "label": args.label, "fraction": args.fraction, "seed": args.seed,
-                "runs": {k: v[1] for k, v in models.items()}, "fields": list(cfg["task"]["fields"]),
-                "seconds_per_rollout": timing, "device": str(device)}
-        path = snapshot_path(out_root / "visuals", entry["id"], t0, args.fraction, args.label, args.seed)
+                "fields": list(cfg["task"]["fields"]), "seconds_per_rollout": timing, "device": str(device)}
+        if args.released:
+            meta["released"] = {k: v[1] for k, v in models.items()}
+            path = released_snapshot_path(out_root / "visuals", entry["id"], t0)
+        else:
+            meta.update({"label": args.label, "fraction": args.fraction, "seed": args.seed,
+                         "runs": {k: v[1] for k, v in models.items()}})
+            path = snapshot_path(out_root / "visuals", entry["id"], t0, args.fraction, args.label, args.seed)
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(path, steps=np.array(steps), meta=json.dumps(meta), **out)
         print(f"wrote {path} ({path.stat().st_size / 1e6:.1f} MB): {', '.join(models)}", flush=True)

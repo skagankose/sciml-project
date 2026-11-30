@@ -922,3 +922,7 @@ still differs from it, and which items are deferred, is in `docs/abstract_alignm
   were dropped at the check-in. PDF rebuilt (28 pages, no overfull lines or undefined references). `docs/final_plan.md`
   status gains the corrected AViT and the final totals (172.5 GPU-h, 6,156 SU). 233 tests pass; smoke passes.
   Committed and pushed to GitHub (owner).
+* 2026-11-30: upstream pull request for the AViT fix (owner): PolymathicAI/the_well#112, "Fixes #111", from the
+  owner's fork (clone `~/Desktop/repositories/the_well`, branch `fix-avit-2d-axial-attention`). One-line
+  permutation fix plus a regression test for 2-D and 3-D axial mixing; fails on master in 2-D, passes with the fix;
+  ruff clean. `docs/report_notes.md` section 17.

@@ -2009,6 +2009,12 @@ AViT and its use are correct.
     and a paragraph on what the correction changes (the large data gain and the noise fragility of the version as
     released came from the error). The data-loader figure became a half-width `figure*` so it shares the last page
     with the issues table. 29 pages, no overfull boxes or undefined references.
+* **Upstream pull request (2026-11-30):** [PolymathicAI/the_well#112](https://github.com/PolymathicAI/the_well/pull/112)
+  fixes issue #111. Branch `fix-avit-2d-axial-attention` on the owner's fork, one commit on master aac88c0: the
+  one-line permutation fix (same as `fix_axial_attention`), plus `test_axial_attention_mixes_along_every_axis` in
+  `tests/models/test_transformer.py` (2-D and 3-D; one perturbed token must reach exactly its axis-aligned lines).
+  On unfixed master the 2-D case fails (4 of 11 tokens) and 3-D passes; with the fix all 38 tests in the file pass;
+  ruff 0.6.4 check and format pass. Awaiting review.
 
 ## 18. TFNO audit: no implementation bug (owner question, 2026-11-25; no GPU time)
 

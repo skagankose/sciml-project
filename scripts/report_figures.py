@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Figures for the written reports (reports/*.tex), drawn at their printed size.
+"""Figures for the mid-project report (reports/earlier_submissions/midproject.tex), drawn at their printed size.
 
 The exploratory figures in outputs/findings/ (scripts/findings.py) show everything; these show one message each,
 sized for a 6.9 in text width so the 7-8 pt text stays 7-8 pt on the page. They carry no titles (the LaTeX
 captions do), use a legend plus selective labels, and keep text in neutral ink. Run after scripts/findings.py:
 
-    .venv/bin/python scripts/report_figures.py            # writes reports/figures/fig_*.pdf (and .png previews)
+    .venv/bin/python scripts/report_figures.py            # writes reports/earlier_submissions/figures/fig_*.pdf (and .png previews)
 
 Inputs: outputs/findings/runs.csv, outputs/runs/*/evaluations, outputs/baselines/{persistence,released},
 outputs/pilots/bench_data.json, outputs/lr_search/pilot_timings.csv, outputs/visuals/*.npz.
@@ -37,7 +37,7 @@ from rbbench import MODEL_NAMES
 from rbbench.aggregate import GRID, INK, MUTED, ONSET_FRAMES, STYLE
 from rbbench.visuals import snapshot_files
 
-FULL, HALF = 6.9, 3.35            # text width and a half column, inches (reports/midproject.tex: 0.8 in margins)
+FULL, HALF = 6.9, 3.35            # text width and a half column, inches (midproject.tex: 0.8 in margins)
 PERSIST = STYLE["persistence"]
 TRUTH_LW = 2.0
 
@@ -653,7 +653,7 @@ def time_breakdown(runs: pd.DataFrame, out: Path) -> list[str]:
 
 
 def main() -> int:
-    outputs, out = REPO / "outputs", REPO / "reports" / "figures"
+    outputs, out = REPO / "outputs", REPO / "reports" / "earlier_submissions" / "figures"
     runs_csv = outputs / "findings" / "runs.csv"
     runs = pd.read_csv(runs_csv) if runs_csv.exists() else pd.DataFrame()
     if not runs.empty:  # the mid-project figures: the 12 core runs only, not the corrected AViT (D32)

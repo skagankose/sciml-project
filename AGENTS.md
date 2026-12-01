@@ -955,3 +955,9 @@ still differs from it, and which items are deferred, is in `docs/abstract_alignm
   * `reports/final_acl.tex`: new Section 9 and Section 12 "Future Work" (the model-size sweep, more TFNO modes, 30%
     data and a 16 h run; ~35–53 GPU-h, not run for lack of time). Abstract and Conclusion updated. 33 pages, clean
     build. 246 tests pass. `docs/report_notes.md` section 20.
+* 2026-12-01: `reports/` reorganised (owner). The abstract, the mid-project report (`midproject.tex`, the submitted
+  `project_check_in.pdf`) and the mid-project figures moved to `reports/earlier_submissions/` (`git mv`). The final
+  report's three shared figures are now also drawn into `reports/figures/final/` by `final_figures.py`
+  (pixel-identical), so `final_acl.tex` reads only `figures/final/`. `report_figures.py` writes to the new folder.
+  `.gitignore` covers by-products in subfolders. All three documents build (final 33 pages, mid-project 20).
+  `docs/report_notes.md` section 21.

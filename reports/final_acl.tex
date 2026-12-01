@@ -18,7 +18,7 @@
 % Final-report figures (both data fractions; scripts/final_figures.py) first, then the mid-project ones that did
 % not change (scripts/report_figures.py: the physical system, the pipeline check, the data loader). The figures are
 % drawn for a full page width; they span both columns (figure*) at the text width, not redrawn for one column.
-\graphicspath{{figures/final/}{figures/}}
+\graphicspath{{figures/final/}}
 
 % Float placement for a two-column paper with many full-width floats: up to three floats at the top of a page or
 % column, at least 15% text on a page that has text, and float-only pages that fill from the top. A page of floats
@@ -44,8 +44,7 @@
 
 % Include a figure if it exists, otherwise a placeholder box naming it.
 \newcommand{\figureorpending}[2]{\IfFileExists{figures/final/#1}{\includegraphics[#2]{#1}}{%
-    \IfFileExists{figures/#1}{\includegraphics[#2]{#1}}{%
-    \fbox{\parbox{0.9\linewidth}{\centering\vspace{1.5em}\textit{pending: \texttt{\detokenize{#1}}}\vspace{1.5em}}}}}}
+    \fbox{\parbox{0.9\linewidth}{\centering\vspace{1.5em}\textit{pending: \texttt{\detokenize{#1}}}\vspace{1.5em}}}}}
 
 \title{Data--Compute Trade-offs in Neural Forecasting of Rayleigh--B\'enard \\
   Convection: Convolutional, Spectral and Attention Models Compared}

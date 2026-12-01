@@ -1196,6 +1196,9 @@ def main() -> int:
     all_runs, runs = runs, main_runs(runs)
     written = (data_scaling(fc, out) + uq(summ, shifts, out) + uq_reliability(rel, cov_ra, out) + noise(noise_t, out)
                + nusselt(nu, out) + correlation(corr, out) + scaling_law(find / "scaling", out))
+    # drawn as in the mid-project report and reused unchanged by the final report (pipeline check, data supply,
+    # physical system), so the final report needs only reports/figures/final/
+    written += rf.released_by_window(outputs, out) + rf.loader(outputs, out) + rf.system(outputs, out)
     if not runs.empty:
         written += (accuracy_cost(fc, runs, resource, out) + test_by_window(outputs, runs, out, t_on)
                     + onset_aligned(outputs, runs, out, t_on)

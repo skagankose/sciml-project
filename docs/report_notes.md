@@ -700,7 +700,7 @@ Rollouts from the study's starts (D15), 30 steps, VRMSE (physical) at steps 1 / 
 Final report (both fractions, onset per trajectory): `scripts/final_figures.py` → `reports/figures/final/`, indexed
 in section 15. The rest of this section describes the mid-project figures and the exploratory ones.
 
-The written reports use `scripts/report_figures.py` (`reports/figures/fig_*.pdf`, rebuilt by
+The mid-project report uses `scripts/report_figures.py` (`reports/earlier_submissions/figures/fig_*.pdf`, rebuilt by
 `reports/sync_figures.sh`): each figure drawn at its printed size (6.9 in text width, 7–8 pt text), one message
 each, no titles inside, all models on shared axes where they are compared. The table below lists the exploratory
 figures in `outputs/findings/`, which show everything.
@@ -1682,8 +1682,9 @@ only; fp32 for all (bf16 would speed up CNextU-Net 1.7× and AViT 2.2×); learni
 * 2026-11-24 (owner): `final_acl.tex` is now the final report. The one-column `final.tex` and its PDF moved to
   `reports/deprecated/`, unchanged. Its figure paths are relative to `reports/`, so it no longer finds its figures
   where it is; `deprecated/final.pdf` is the last full build (31 pages).
-* Overleaf: upload `final_acl.tex`, `final_acl.bib`, `acl.sty`, `acl_natbib.bst` and the 21 figures it includes,
-  keeping `figures/` and `figures/final/` (a missing figure prints a "pending:" box instead of an error). Built from
+* Overleaf: upload `final_acl.tex`, `final_acl.bib`, `acl.sty`, `acl_natbib.bst` and the figures it includes,
+  keeping `figures/final/` (a missing figure prints a "pending:" box instead of an error). Since 2026-12-01 every
+  figure of the final report is in `figures/final/` (section 21). Built from
   those 25 files alone with tectonic: 26 pages, no placeholders. The source is plain ASCII with no XeTeX-only
   packages, so Overleaf's default pdfLaTeX should also work (not tested here).
 
@@ -2143,3 +2144,25 @@ Section 12 "Future Work" (`sec:future`) holding the runs we had no time for.
 
 Report: `reports/final_acl.tex` builds clean, 33 pages (was 30; the new section adds 2.5 pages). New references:
 Kaplan 2020, Hoffmann 2022, Muennighoff 2023, Porian 2024 (arXiv pages checked 2026-12-01). 246 tests pass.
+
+## 21. `reports/` reorganised (owner, 2026-12-01)
+
+* The abstract and the mid-project report moved to `reports/earlier_submissions/`, with git history kept (`git mv`):
+  * `abstract.tex`;
+  * `midproject.tex` and its untracked log;
+  * the submitted check-in PDF `project_check_in.pdf`;
+  * the mid-project figures (`figures/fig_*`, 26 files).
+* `reports/` now holds the final report only: `final_acl.tex` / `.bib` / `.pdf`, `acl.sty`, `acl_natbib.bst`,
+  `figures/final/`, `sync_figures.sh` and `deprecated/`.
+* The final report used three mid-project figures (`fig_system`, `fig_loader`, `fig_released_by_window`).
+  `scripts/final_figures.py` now also draws them into `figures/final/`, with the same functions; they are
+  pixel-identical to the mid-project copies.
+* `final_acl.tex` now looks only in `figures/final/`.
+* `scripts/report_figures.py` writes to `reports/earlier_submissions/figures/`.
+* `.gitignore` covers LaTeX by-products in subfolders (`reports/**/*.log` and so on).
+* Checked:
+  * `final_acl.tex` builds, 33 pages, no "pending" boxes or undefined references;
+  * `earlier_submissions/midproject.tex` builds, 20 pages;
+  * `abstract.tex` builds.
+* Dated notes above that name the old paths (`reports/midproject.tex`, `reports/figures/`) describe the layout at the
+  time.

@@ -143,8 +143,9 @@ tests/     models, data layout, subsets, normalisation, rollout, VRMSE, physics,
 tasks/     frozen manifests (generated on HPC3 from the real data, then committed)
 docs/      report_notes (every result), final_plan, decisions, methodology, architectures, upstream audit,
            results schema, abstract alignment
-reports/   final_acl.tex / final_acl.pdf (final report, two columns, ACL style), the mid-project report and the
-           abstract; figures/ (final/ for the final report); deprecated/ (the one-column final report)
+reports/   final_acl.tex / final_acl.pdf (final report, two columns, ACL style) with its figures in figures/final/;
+           earlier_submissions/ (the abstract, the mid-project report and its check-in PDF, with their figures);
+           deprecated/ (the one-column final report)
 ```
 
 Project status, the gates between phases and the full progress log are in `AGENTS.md`; design decisions in

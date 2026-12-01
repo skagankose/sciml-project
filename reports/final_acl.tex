@@ -1112,7 +1112,11 @@ percentile of the three error maps.}
 \centering
 \figureorpending{fig_released_snapshots_rayleigh_benard_Rayleigh_1e10_Prandtl_1__0__s080.pdf}{width=\textwidth}
 \caption{As Fig.~\ref{fig:released_snap8}, at $\mathrm{Ra}=10^{10}$, $\mathrm{Pr}=1$ (the trajectory of
-Fig.~\ref{fig:snapshots10}).}
+Fig.~\ref{fig:snapshots10}). In (b) the released CNextU-Net's error map looks grainy, but its error is the smallest:
+at every percentile it is less than half of the released TFNO's, so it stays in the darkest part of the colour range,
+and what remains is pixel-scale detail that no model resolves at this Rayleigh number. Persistence and the released
+TFNO barely change their input, so their error is close to the flow's own one-step change, and their maps look like
+the flow.}
 \label{fig:released_snap10}
 \end{figure*}
 

@@ -2068,3 +2068,9 @@ Question: CNextU-Net and AViT look realistic, TFNO does not; is TFNO buggy, as A
 * Figures: `reports/figures/final/fig_released_snapshots_<rollout>.pdf` (`final_figures.released_snapshots`), in
   `reports/final_acl.tex` Appendix B (retitled "Released Checkpoints: TFNO's Forward Pass and Example Rollouts"), with a
   paragraph and a pointer from Section 2. Report 30 pages, clean build.
+* Owner question (2026-12-01): at Ra 1e10 the released CNextU-Net's one-step error map looks worse than the released
+  TFNO's. It is not: its error is below half of TFNO's at every percentile 1–99 (median 0.012 vs 0.032, p90 0.042 vs
+  0.107, p99 0.102 vs 0.233; pixels above 0.10: 1.0% vs 11.6%). The linear range (to 0.33, set by persistence's and
+  TFNO's largest errors) puts 90% of its pixels in the darkest eighth of viridis, where only pixel-scale grain remains;
+  persistence's and TFNO's errors are the flow's own one-step change and look like the flow. Owner kept the linear
+  scale; the Ra 1e10 caption now explains this.

@@ -2044,3 +2044,27 @@ Question: CNextU-Net and AViT look realistic, TFNO does not; is TFNO buggy, as A
   coarse spectral mixing (shortest wave 64 px in x, 16 rows in y) and a periodic treatment of a wall-bounded
   direction, not to a code error.
 * Not shown: that more modes or y padding would fix it (the 1 h test of section 3, ~50–60 SU, not run).
+
+## 19. The released checkpoints rolled out, for the appendix (owner, 2026-11-30 / 12-01)
+
+* Job 60191285 (`visualize_cpu.sbatch`, `VIS_ARGS="--released cnext_unet tfno"`, paid `gpu`, class account, commit
+  a1a3cf6) completed on hpc3-gpu-16-01, one attempt; a few minutes of one GPU (exact elapsed not pulled; the
+  project totals of section 15 / 17 do not include it, <0.1 GPU-hour).
+* Files: `outputs/visuals/released_rayleigh_benard_Rayleigh_{1e8,1e10}_Prandtl_1__0__s080.npz` (18.5 MB each). Checked:
+  pinned revisions and SHA-256 (CNextU-Net c5fa0f7a / 4d02a86e, TFNO 7d351350 / 19ff9046), the released TFNO with the
+  paper-era forward (Fourier blocks skipped, as evaluated in the pipeline check), all values finite, true flow and last
+  input byte-identical to our 100% snapshot files of the same rollouts.
+* Buoyancy VRMSE (physical fields, this one rollout from frame 80), steps 1 / 3 / 6 / 12 / 20 / 30:
+
+  | Ra | Released CNextU-Net | Released TFNO | Persistence |
+  |---|---|---|---|
+  | 1e8 | 0.032 / 0.071 / 0.143 / 0.283 / 0.401 / 0.477 | 0.279 / 0.402 / 0.463 / 0.540 / 0.587 / 0.645 | 0.310 / 0.454 / 0.497 / 0.550 / 0.615 / 0.554 |
+  | 1e10 | 0.178 / 0.274 / 0.364 / 0.509 / 0.540 / 0.627 | 0.422 / 0.527 / 0.599 / 0.654 / 0.710 / 0.794 | 0.463 / 0.589 / 0.664 / 0.709 / 0.696 / 0.679 |
+
+* Reading: one step ahead the released TFNO's error map nearly repeats persistence's (a per-pixel map that changes each
+  value a little and moves nothing); repeated along the rollout it breaks the field into sharp-edged patches by step 12
+  and ends less accurate than persistence at step 30. The released CNextU-Net is accurate one step ahead and keeps a
+  coherent, smoothed plume structure. Field-mean VRMSE at step 30: CNextU-Net 0.571 / 0.713, TFNO 0.873 / 0.968.
+* Figures: `reports/figures/final/fig_released_snapshots_<rollout>.pdf` (`final_figures.released_snapshots`), in
+  `reports/final_acl.tex` Appendix B (retitled "Released Checkpoints: TFNO's Forward Pass and Example Rollouts"), with a
+  paragraph and a pointer from Section 2. Report 30 pages, clean build.

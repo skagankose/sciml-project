@@ -233,7 +233,7 @@ every window of the 175 test trajectories (Table~\ref{tab:released}). Under the 
 published one-step values, and their rollouts from frame 0 are above 10, as published. The released TFNO reproduces
 its value only with the forward pass it was trained with, which skipped its Fourier layers: it is effectively a
 per-pixel network that cannot move structures across the grid, and its error tracks persistence
-(Fig.~\ref{fig:released}). The figure also shows why the phases must be reported separately: under the paper
+(Fig.~\ref{fig:released}; example rollouts of both checkpoints in Appendix~\ref{app:tfno}). The figure also shows why the phases must be reported separately: under the paper
 protocol, onset windows give 96\% of the released CNextU-Net's all-window mean (Appendix~\ref{app:metrics}).
 
 \begin{table*}[tp]
@@ -1052,7 +1052,7 @@ of the solver, the only grid on which the data meet their boundary conditions ($
 $6\times10^{-10}$). The spectrum and the Nusselt number use these nodes; the models and VRMSE treat the rows as an
 image.
 
-\section{Released TFNO and Forward Pass}
+\section{Released Checkpoints: TFNO's Forward Pass and Example Rollouts}
 \label{app:tfno}
 In The Well's code, commit
 \href{https://github.com/PolymathicAI/the_well/commit/2d8d7eaf9eb46b96f215abf39c94b6be4bf9ea5c}{\texttt{2d8d7eaf}}
@@ -1086,6 +1086,35 @@ Without its Fourier blocks the model acts on each pixel separately and cannot mo
 learns little more than copying each pixel's last value (Fig.~\ref{fig:released}). It is slightly better than
 persistence in developed convection (0.193 against 0.229) and much worse during onset. Our TFNO, with its Fourier
 layers, is better everywhere at both data fractions.
+
+\textbf{Example rollouts.} Figures~\ref{fig:released_snap8} and~\ref{fig:released_snap10} show both released
+checkpoints rolled out from frame 80 of the test trajectories of our own snapshots (Fig.~\ref{fig:snapshots}), the
+released TFNO as released, with the forward pass it was trained with. One step ahead the released CNextU-Net is
+accurate (buoyancy VRMSE 0.03 at $\mathrm{Ra}=10^8$, 0.18 at $10^{10}$), while the released TFNO's error map nearly
+repeats that of persistence (0.28 against 0.31, and 0.42 against 0.46): it changes each pixel only a little and moves
+nothing. Applied again and again along the rollout, this per-pixel map breaks the field into sharp-edged patches by
+step 12, and by step 30 the released TFNO is less accurate than persistence (0.64 and 0.79, against 0.55 and 0.68).
+The released CNextU-Net smooths the small scales but keeps a coherent plume structure (0.48 and 0.63 at step 30).
+
+\begin{figure*}[tp]
+\centering
+\figureorpending{fig_released_snapshots_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}{width=\textwidth}
+\caption{The Well's released checkpoints rolled out from frame 80 of a test trajectory at $\mathrm{Ra}=10^8$,
+$\mathrm{Pr}=1$ (the trajectory of Fig.~\ref{fig:snapshots}). (a) Buoyancy of the true flow and of each checkpoint
+at steps 1, 12 and 30; the released TFNO runs with the forward pass it was trained with, which skips its Fourier
+layers. (b) One-step error $|\hat b - b|$ of persistence and of both checkpoints. Each title gives that frame's
+buoyancy VRMSE (physical fields). Colour ranges as in Fig.~\ref{fig:snapshots}; the error range runs to the 99.5th
+percentile of the three error maps.}
+\label{fig:released_snap8}
+\end{figure*}
+
+\begin{figure*}[tp]
+\centering
+\figureorpending{fig_released_snapshots_rayleigh_benard_Rayleigh_1e10_Prandtl_1__0__s080.pdf}{width=\textwidth}
+\caption{As Fig.~\ref{fig:released_snap8}, at $\mathrm{Ra}=10^{10}$, $\mathrm{Pr}=1$ (the trajectory of
+Fig.~\ref{fig:snapshots10}).}
+\label{fig:released_snap10}
+\end{figure*}
 
 \section{AViT's Attention in The Well's Code}
 \label{app:avit}

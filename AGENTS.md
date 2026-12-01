@@ -935,3 +935,8 @@ still differs from it, and which items are deferred, is in `docs/abstract_alignm
   released models at steps 1 / 12 / 30, and the one-step error |b̂ − b| of persistence and both, with each panel's
   VRMSE. Job: `sbatch --export=ALL,VIS_ARGS="--released cnext_unet tfno" cluster/slurm/visualize_cpu.sbatch`
   (`cluster/README.md` section 8). Tests: `tests/test_released_snapshots.py`. 236 pass; smoke passes.
+* 2026-12-01: job 60191285 (released snapshots) completed and pulled; files checked (pins, paper-era TFNO forward,
+  truth identical to our snapshots). `fig_released_snapshots_*` (Ra 1e8, 1e10) added to Appendix B of
+  `reports/final_acl.tex` (retitled), with a paragraph and a pointer from Section 2; 30 pages, clean build.
+  Released TFNO one step ahead ≈ persistence (buoyancy 0.28 vs 0.31 at Ra 1e8), patchy by step 12, worse than
+  persistence at step 30 (`docs/report_notes.md` section 19).

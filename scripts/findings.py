@@ -31,6 +31,8 @@ and figures, each as .pdf and .png:
     nusselt_by_rayleigh_{1h,4h}_test             the same as a figure: Nu, bias and |error| per Ra, 10% and 100%
   uq/ (scripts/uq_findings.py)                   uncertainty (WP9) and noise robustness (WP8): uq_summary, uq_conformal,
                                                  uq_shifts, uq_rank_pit, noise_robustness, uq_yprofile and five figures
+  scaling/ (scripts/scaling_findings.py)         data, model size or training time: annealed endpoints, contrasts,
+                                                 train/validation gaps, the floor fit L = E_m + B/D'^beta per R*
     eval_one_step_by_frame_test_<f>              one-step VRMSE by window: ours 1 h / 4 h, released, persistence
     eval_rollout_by_start_<label>_test_<f>       rollouts from starts 20 / 80 / 140 against persistence
     eval_paper_rollout_4h_test_<f>               the paper's frame-0 rollouts: ours, released, persistence
@@ -468,6 +470,10 @@ def main() -> int:
     # uncertainty and noise robustness (WP8, WP9): scripts/uq_findings.py -> outputs/findings/uq/
     import uq_findings  # scripts/, next to this file
     written += uq_findings.main(outputs, out / "uq")
+
+    # data, model size or training time? scaling-law reading of the training logs: scripts/scaling_findings.py
+    import scaling_findings  # scripts/, next to this file
+    written += scaling_findings.main(outputs, out / "scaling")
 
     cols = {"manifest": "manifest", "task_index": "row", "model": "model", "fraction": "data", "seed": "seed",
             "lr": "lr", "status": "status", "attempts": "attempts", "partitions": "partition",

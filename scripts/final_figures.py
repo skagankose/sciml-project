@@ -1112,6 +1112,72 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
     return rf.save(fig, out, "fig_avit_fix")
 
 
+SCALING_MODELS = ("cnext_unet", "tfno", "avit_fixed", "avit")  # fitted: all but avit_fixed (two annealed points)
+
+
+def scaling_law(scaling: Path, out: Path) -> list[str]:
+    """(a) Validation loss at each annealed endpoint against the samples processed, with the best-fitting
+    L = E_m + B / D'^beta drawn for 10% (dashed) and 100% (solid) and its floor E_m (dotted, at the right edge);
+    (b) validation against training loss at the same endpoints (above the diagonal: fits seen windows better)."""
+    from rbbench.scaling import effective_data
+
+    cfg_p, prof_p = scaling / "configurations.csv", scaling / "profile.csv"
+    if not cfg_p.exists() or not prof_p.exists():
+        return []
+    cfg, prof = pd.read_csv(cfg_p), pd.read_csv(prof_p)
+    budget_ms = {"20m": 2.6, "1h": 3.4, "4h": 4.3}
+    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL, 2.7), gridspec_kw={"width_ratios": [1.35, 1]})
+    d_grid = np.geomspace(4.5e4, 2.2e7, 200)
+    for m in SCALING_MODELS:
+        c = cfg[cfg.model == m]
+        if c.empty:
+            continue
+        st = STYLE[m]
+        p = prof[prof.model == m]
+        if not p.empty:
+            best = p.loc[p.rms_log.idxmin()]
+            for frac, unique in c.groupby("fraction")["unique"].first().items():
+                d_eff = effective_data(d_grid, unique, best.r_star)
+                a.plot(d_grid, best.e_m + best.b * d_eff ** (-best.beta), color=st["color"], lw=0.9,
+                       ls=FRAC_LS[frac], alpha=0.75)
+            a.plot([1.3e7, 2.2e7], [best.e_m] * 2, color=st["color"], lw=1.6, ls=":")
+        for r in c.itertuples():
+            a.plot(r.samples, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=budget_ms.get(r.budget, 3.5)))
+            b.plot(r.train_loss, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=budget_ms.get(r.budget, 3.5)))
+    a.set_xscale("log")
+    a.set_yscale("log")
+    a.set_xlabel("Training samples processed (20 min, 1 h, 4 h)")
+    a.set_ylabel("Validation loss (normalised MSE)")
+    a.set_title("(a) Loss against training samples")
+    log_ticks(a, [0.002, 0.003, 0.005, 0.01, 0.02, 0.03])
+    a.set_ylim(0.00115, 0.06)
+    lim = [0.0018, 0.032]
+    b.plot(lim, lim, color=MUTED, lw=0.8)
+    b.plot(lim, [2 * v for v in lim], color=MUTED, lw=0.8, ls=":")
+    b.set_xscale("log")
+    b.set_xlim(lim)
+    b.set_ylim(lim)
+    b.set_xlabel("Training loss (last 10% of the budget)")
+    b.set_ylabel("Validation loss")
+    b.set_title("(b) Validation against training loss")
+    log_ticks(b, [0.003, 0.005, 0.01, 0.02])
+    b.set_xticks([0.003, 0.005, 0.01, 0.02])
+    b.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+    b.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    handles = model_handles([m for m in SCALING_MODELS if m in set(cfg.model)]) + fraction_handles()
+    handles += [Line2D([], [], color=MUTED, lw=1.6, ls=":", label="fitted floor $E_m$")]
+    legend(fig, handles, ncol=4)
+    fig.tight_layout()
+    # label the diagonals along their slope on the page (known only after layout)
+    p0, p1 = b.transData.transform([(0.003, 0.003), (0.02, 0.02)])
+    angle = float(np.degrees(np.arctan2(p1[1] - p0[1], p1[0] - p0[0])))
+    b.text(0.019, 0.0172, "val = train", color=MUTED, fontsize=6.5, rotation=angle, ha="center", va="top",
+           rotation_mode="anchor")
+    b.text(0.0062, 0.0131, "val = 2 train", color=MUTED, fontsize=6.5, rotation=angle, ha="center", va="bottom",
+           rotation_mode="anchor")
+    return rf.save(fig, out, "fig_scaling")
+
+
 def main() -> int:
     outputs, out = REPO / "outputs", REPO / "reports" / "figures" / "final"
     find = outputs / "findings"
@@ -1129,7 +1195,7 @@ def main() -> int:
     use_main_style()
     all_runs, runs = runs, main_runs(runs)
     written = (data_scaling(fc, out) + uq(summ, shifts, out) + uq_reliability(rel, cov_ra, out) + noise(noise_t, out)
-               + nusselt(nu, out) + correlation(corr, out))
+               + nusselt(nu, out) + correlation(corr, out) + scaling_law(find / "scaling", out))
     if not runs.empty:
         written += (accuracy_cost(fc, runs, resource, out) + test_by_window(outputs, runs, out, t_on)
                     + onset_aligned(outputs, runs, out, t_on)

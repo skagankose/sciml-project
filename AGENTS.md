@@ -940,3 +940,18 @@ still differs from it, and which items are deferred, is in `docs/abstract_alignm
   `reports/final_acl.tex` (retitled), with a paragraph and a pointer from Section 2; 30 pages, clean build.
   Released TFNO one step ahead ≈ persistence (buoyancy 0.28 vs 0.31 at Ra 1e8), patchy by step 12, worse than
   persistence at step 30 (`docs/report_notes.md` section 19).
+* 2026-12-01: scaling-law reading (owner, after Lecture 18): is the error capped by data or by model size? No GPU
+  time. `rbbench.scaling` (Muennighoff's effective data, the floor fit L = E_m + B/D'^β, contrasts, gaps; tested in
+  `tests/test_scaling.py`), `scripts/scaling_findings.py` (called by `findings.py`; writes
+  `outputs/findings/scaling/`) and `final_figures.scaling_law` (`fig_scaling`). Uses annealed endpoints only (4 h
+  core, dedicated 1 h, 20-min search runs), with validation loss.
+  * CNextU-Net is capped by training time: 3–4× training halves the loss, 10× data gives 2–8%, floor 33–41% of the
+    loss.
+  * TFNO is closest to a capacity limit: training ≈ validation loss, floor 50–68%, consistent with its Fourier
+    truncation.
+  * AViT as released memorises the 10% subset (validation 3.1× training). Corrected, it behaves like CNextU-Net.
+  * The solver gives E ≈ 0 (< 0.1% of the loss), so E_m is the capacity term.
+  * The floor depends on R* and on the 20-min points; the direct tests do not.
+  * `reports/final_acl.tex`: new Section 9 and Section 12 "Future Work" (the model-size sweep, more TFNO modes, 30%
+    data and a 16 h run; ~35–53 GPU-h, not run for lack of time). Abstract and Conclusion updated. 33 pages, clean
+    build. 246 tests pass. `docs/report_notes.md` section 20.

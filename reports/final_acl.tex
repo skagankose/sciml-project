@@ -66,7 +66,8 @@ released checkpoints reproduce the paper's test VRMSE (0.2\%, 1.0\%); (2) The We
 one axis; we reported it on GitHub, and with the attention corrected AViT is the most accurate and most stable model
 at both budgets and data fractions and the closest in heat transport (median error 5--7\%), with CNextU-Net second
 and the most robust to noisy inputs; (3) ten times more data helps little ($-3$\% to $-5$\%), four hours instead of
-one helps more (up to $-35$\%); (4) persistence still wins during onset; (5) a coarse solver matches CNextU-Net at
+one helps more (up to $-35$\%); a scaling-law reading puts the limit in training time for CNextU-Net and AViT and
+in capacity for TFNO, not in data or model size; (4) persistence still wins during onset; (5) a coarse solver matches CNextU-Net at
 $\mathrm{Ra}\le10^8$, but matching AViT at $10^8$ takes the full grid; (6) conformal intervals scaled by an
 ensemble's spread stay calibrated through 30-step rollouts; (7) cost: 172.5 GPU-hours (6,156 SU), 26.1 of them for
 the corrected AViT.
@@ -941,6 +942,131 @@ or the ensemble's predictive standard deviation (thick); persistence dotted.}
 \label{fig:uqrel}
 \end{figure*}
 
+\section{Data, Model Size or Training Time? A Scaling-Law Reading}
+\label{sec:scalinglaw}
+
+Ten times more data barely helps, while four hours instead of one does (Section~\ref{sec:results}). This section
+asks what caps each model's error: the amount of data, the model's size, or the training time. Scaling laws write the
+test loss of a model with $N$ parameters trained on $D$ samples as~\citep{kaplan2020scaling,hoffmann2022chinchilla}
+\begin{equation}
+L(N,D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}},
+\label{eq:hoffmann}
+\end{equation}
+where $E$ is an irreducible floor and the other two terms are the cost of a finite model and of finite data. Two
+features of our study change how the formula applies.
+
+\textbf{Samples processed, not unique samples.} In Eq.~\eqref{eq:hoffmann} $D$ counts the samples a run
+processes, each seen about once. Our budgets are fixed in GPU time, so a 10\% and a 100\% run of one model process
+the same number of samples (within 1\%), and the data fraction changes only how often each of the $U$ unique
+training windows is repeated. Repeated data are worth less than new data, which Muennighoff
+et al.~\citeyearpar{muennighoff2023dataconstrained} capture with an effective data size
+$D' = U + U R^{*}\bigl(1-e^{-R/R^{*}}\bigr)$, where $R = D/U - 1$ is the number of repetitions ($D'=D$ within the first
+pass, and $D'\to U(1+R^{*})$ after many). Their fit on text gives $R^{*}\approx15.4$; we scan $R^{*}$ instead. The
+budget (1 hour or 4 hours) therefore sets $D$, the data fraction sets $U$, and the model sets $N$.
+
+\textbf{One model size.} All models have about 18.6M parameters, so $A/N^{\alpha}$ is a constant per model. Fitting
+$L = E_m + B/D'^{\beta}$ gives $E_m = E + A/N^{\alpha}$, the error that neither more data nor more training could
+remove at this size and architecture. We estimate $E$ separately, by restarting the numerical solver on the data's own
+grid (Section~\ref{sec:solver}). It reproduces the first step to VRMSE $2\times10^{-4}$ at $\mathrm{Ra}=10^6$ and
+$7\times10^{-4}$ at $10^8$, 1.7--2.4\% of our best CNextU-Net's error, so under 0.1\% of the loss, which is squared.
+($\mathrm{Ra}=10^{10}$ cannot be checked, because of our solver's time step.) So $E\approx0$, and $E_m$ is the floor
+set by the model's capacity.
+
+\textbf{Points.} The loss is the validation loss at the end of each run: normalised MSE on the 64 validation windows,
+the training objective. Since MSE is roughly the square of VRMSE, a 10\% change in loss is about 5\% in VRMSE. We use
+only runs whose learning-rate schedule finished, because a checkpoint taken mid-schedule is not the loss a run of
+that length would reach~\citep{hoffmann2022chinchilla}. These are:
+\begin{itemize}\setlength\itemsep{0pt}
+\item the four-hour core runs, at both fractions;
+\item dedicated one-hour runs at 10\% data (all three families) and at 100\% (CNextU-Net), trained as checks and not
+used elsewhere in the report;
+\item the learning-rate search's 20-minute runs at the chosen rate (one seed, scored on 512 validation windows).
+\end{itemize}
+That is five configurations for CNextU-Net and four each for TFNO and AViT as released, two seeds each except the
+20-minute runs. The corrected AViT has only its two four-hour configurations, so it is compared but not fitted. No GPU
+time was used.
+
+\begin{figure*}[tp]
+\centering
+\figureorpending{fig_scaling.pdf}{width=\textwidth}
+\caption{Scaling-law reading of the training runs, validation loss (normalised MSE) at the end of each run whose
+schedule finished; marker size: 20 minutes, 1 hour, 4 hours of training. (a) Loss against training samples
+processed, with the best-fitting $L=E_m+B/D'^{\beta}$ for 10\% (dashed) and 100\% (solid) data and its floor $E_m$
+(dotted, right edge); AViT (corrected) has two such endpoints and is not fitted. (b) Validation against training loss
+(the batch losses over the last 10\% of the budget): above the diagonal a model fits windows it has seen better than
+new ones.}
+\label{fig:scalinglaw}
+\end{figure*}
+
+\begin{table*}[tp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.12\linewidth}>{\centering\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+Model & 10$\times$ data, same training & More training, same data & Validation / training loss, 10\% / 100\% & Fitted floor
+$E_m$, share of loss & Error capped by \\
+\midrule
+CNextU-Net & $-8$\% ($-2$\% at 1\,h) & $-50$\% ($\times$3); $-50$ to $-53$\% ($\times$4) & 1.47 / 1.21 & 33--41\%
+  & training time \\
+TFNO & $-5$\% & $-29$\% ($\times$3); $-27$\% ($\times$4) & 1.13 / 1.06 & 50--68\% & capacity, then training time \\
+AViT & $-12$\% & $-33$ / $-45$\%$^{\dagger}$ ($\times$4) & 1.45 / 1.16 & not fitted & training time \\
+AViT as released & $-33$\% & $-19$\% ($\times$3); $-3$\% ($\times$4) & 3.14 / 1.31 & not determined
+  & data, at 10\% \\
+\bottomrule
+\end{tabularx}
+\caption{What caps each model's error. Changes in validation loss (normalised MSE; about half as large in VRMSE):
+10$\times$ the unique training windows at the same four-hour budget, and 3$\times$ (20 minutes to 1 hour) or
+4$\times$ (1 to 4 hours) the training samples at 10\% data (CNextU-Net also at 100\%). $^{\dagger}$From the
+four-hour runs' one-hour checkpoints at 10\% / 100\%; the corrected AViT has no dedicated one-hour run. Validation
+over training loss at four hours. Floor: the range over the fits that match every point within the seed-to-seed
+spread (3\%), as a share of the 100\% / 4-hour loss.}
+\label{tab:scalinglaw}
+\end{table*}
+
+\textbf{Three direct tests} (Table~\ref{tab:scalinglaw}, Fig.~\ref{fig:scalinglaw}) need no fit. More data at the
+same training shows whether a model is short of data. More training on the same data shows whether it is short of
+training time. The gap between training and validation loss shows whether it memorises the windows it has seen
+(far above 1) or cannot even fit them (near 1, at a high training loss).
+
+\textbf{CNextU-Net is capped by training time.} Every three- to four-fold increase in training halves its loss, at
+both fractions, while ten times the data lowers it by 2--8\%. At 100\% it makes only 2.8 passes, so repeated windows
+barely occur and $D'\approx D$. The fitted law therefore predicts that fresh data at the same budget would change
+nothing ($-0.3$\%), whereas four times the training (16 hours) would lower the loss by 40\% (about 23\% in VRMSE).
+Its floor is 33--41\% of the present loss. The released CNextU-Net, with the same size and data and longer training,
+bounds it independently: its developed one-step VRMSE is 0.78 times ours, so the floor is at most about 61\% of our
+loss. Model size thus accounts for at most about a third of CNextU-Net's present error, and data for almost none.
+
+\textbf{TFNO is the one closest to a capacity limit.} Its training loss is four times CNextU-Net's and within
+6--13\% of its validation loss, so it fits the windows it has seen hardly better than new ones. Data cannot be what
+holds it back, and ten times more lowers its loss by 5\%. Its fitted floor is 50--68\% of its loss. Its limit is
+architectural. The Fourier layers keep only the coarsest modes ($|k_x|\le12.6$), and its forecasts lose energy from
+$k_x\approx25$ (Section~\ref{sec:results}, spectra). In two saved test snapshots, 87--95\% of the true one-step change
+in buoyancy and vertical velocity lies above that cutoff. In an FNO the kept modes set the parameter count, so this is a
+model-size limit in the sense of Eq.~\eqref{eq:hoffmann}, but one that more width alone would not lift. Training time
+still helps it: the fitted law gives $-21$\% for four times the training.
+
+\textbf{AViT as released is the only model capped by data, and only at 10\%.} After 175 passes over the subset its
+training loss keeps falling (halved from 1 to 4 hours) while its validation loss moves by 3\%. Its validation loss is
+3.1 times its training loss, so it memorises the subset, and ten times the data lowers its loss by 33\%. This is why
+it gained the most from data (Section~\ref{sec:results}). With its attention corrected, most of this disappears. The
+gap falls to 1.45 at 10\% (1.16 at 100\%), ten times the data lowers the loss by 12\%, about the spread between its
+two 10\% seeds (10\%), and four hours instead of one lowers it by a third or more. So the corrected AViT, like
+CNextU-Net, is capped mainly by training time, with a mild data limit at 10\%.
+
+\textbf{Exponents.} The fitted $\beta$ is 0.7 for CNextU-Net and 0.44--0.60 for TFNO. These values are far above the data
+exponent of 0.095 measured for language models~\citep{kaplan2020scaling}, because our $D$ axis is training length early in
+training, not converged data scaling. That is one more sign that the models sit on the steep part of the curve, far
+from their floors.
+
+\textbf{Caveats.} (a) Three to five configurations per model against three parameters plus $R^{*}$, so the floors
+are ranges, not estimates. With Muennighoff's $R^{*}=15.4$, CNextU-Net's fit misses by 9\%, three times the seed
+spread. Only $R^{*}\ge50$ fits, so repeated convection windows keep their value longer than repeated text. AViT as
+released fits only with $R^{*}$ between 8 and 30, and its floor is then anywhere from 3\% to 100\% of its loss.
+(b) Without the 20-minute points, which are scored on a different validation sample, no floor is constrained; the
+direct tests do not depend on them. (c) The model size never varies, so $A$ and $\alpha$ cannot be separated, and the
+learning rate is the same at every budget, not re-tuned for each~\citep{porian2024resolving}. (d) This reads the
+one-step loss only. Rollout scores with a threshold, such as the share of rollouts below VRMSE~1, need not follow a
+smooth loss. Section~\ref{sec:future} lists the runs that would close these gaps.
+
 \section{Findings Under Limited Data and Compute}
 \label{sec:findings}
 
@@ -1029,7 +1155,44 @@ beats copying the last frame in the nearly still first part of onset. At $\mathr
 matches the networks, on a coarse grid for CNextU-Net and on the full grid for AViT at $10^8$, and the networks'
 training pays off after about 1,500 to 86,000 forecasts. A small ensemble with conformal intervals scaled by its
 spread gives error bars that stay valid along a rollout and hold much more evenly across windows and Rayleigh
-numbers.
+numbers. A scaling-law reading of the training runs (Section~\ref{sec:scalinglaw}) shows that, at these budgets,
+training time caps CNextU-Net and the corrected AViT, not data or model size, while TFNO is the closest to a capacity
+limit set by its Fourier truncation.
+
+\section{Future Work}
+\label{sec:future}
+
+The scaling-law reading (Section~\ref{sec:scalinglaw}) bounds each model's floor but cannot measure how the error
+depends on model size, since every model has about 18.6M parameters, or pin the data exponent, since only two data
+fractions were run. The runs below would turn the bounds into measurements. They were not run for lack of time.
+GPU-hours are as held on the paid partition, at about 40 SU each.
+
+\textbf{Model size.} Train CNextU-Net and the corrected AViT at about half and a quarter of their width, which
+gives roughly a quarter and a sixteenth of the parameters (about 4.6M and 1.2M), one seed, one-hour schedules at 10\% and 100\% data. Together with the existing
+runs, this fits $A/N^{\alpha}$ in Eq.~\eqref{eq:hoffmann} directly and tests whether the fitted floor $E_m$ is
+indeed the capacity term. Larger CNextU-Nets do not fit batch 64 in 80\,GB at fp32 (58.7\,GB at the present size,
+mostly activations), so going up would need a smaller batch or bf16. AViT (8.8\,GB) can grow. Eight one-hour runs:
+about 12 GPU-hours.
+
+\textbf{TFNO's modes.} Train TFNO with about twice the Fourier modes in each direction (for example $32\times17$
+instead of $16\times9$), which also adds parameters, at 100\% data for one and four hours. If its floor comes from the
+truncation, the training loss and the floor should both drop. About 7 GPU-hours.
+
+\textbf{A third data fraction.} Train the three families at 30\% data for four hours. The nested 30\% subset is
+already selected and committed. With three fractions instead of two, $\beta$ and the repetition constant $R^{*}$ can be
+fitted for each model rather than scanned. About 15 GPU-hours.
+
+\textbf{Longer training.} The fitted law predicts that 16 hours instead of four would lower CNextU-Net's loss by
+about 40\%. One 16-hour run at 100\% data (about 18 GPU-hours held) would test that prediction, and with it the claim
+that training time, not data, is the binding limit.
+
+\textbf{Per-size tuning and other metrics.} Search the learning rate at each model size, as compute-optimal fits
+require~\citep{porian2024resolving}; the present rate was searched once, at 10\% data and 20 minutes. Fit the same
+laws to rollout scores, which need not follow the one-step loss.
+
+Without the 16-hour run, these items come to about 35 GPU-hours (about 1,400 SU); with it, about 53 GPU-hours (about
+2,100 SU). A further direction is to treat the solver grids of Section~\ref{sec:solver} as cheaper, lower-fidelity
+training data and to mix them with the full-resolution simulations under a fixed budget for generating data.
 
 \bibliography{final_acl}
 

@@ -2074,3 +2074,72 @@ Question: CNextU-Net and AViT look realistic, TFNO does not; is TFNO buggy, as A
   TFNO's largest errors) puts 90% of its pixels in the darkest eighth of viridis, where only pixel-scale grain remains;
   persistence's and TFNO's errors are the flow's own one-step change and look like the flow. Owner kept the linear
   scale; the Ra 1e10 caption now explains this.
+
+## 20. Data, model size or training time? A scaling-law reading (Lecture 18; owner, 2026-12-01; no GPU time)
+
+**Question (owner):** is our error capped by the data or by the model size? Answered with Hoffmann et al.'s
+L(N, D) = E + A/N^α + B/D^β from existing training logs only. `scripts/scaling_findings.py` (called by `findings.py`)
+writes `outputs/findings/scaling/`, `rbbench.scaling` holds the helpers (`tests/test_scaling.py`), and
+`final_figures.scaling_law` draws `fig_scaling`. Report: new Section 9 of `reports/final_acl.tex` (`sec:scalinglaw`,
+`tab:scalinglaw`, `fig:scalinglaw`), one sentence each in the abstract (finding 3) and the Conclusion, and a new
+Section 12 "Future Work" (`sec:future`) holding the runs we had no time for.
+
+**How Eq. (1) was adapted.**
+* D in Hoffmann's law counts samples processed, each seen about once. Our budgets are fixed in GPU time, so a 10% and
+  a 100% run process the same number of samples (within 1%). The fraction changes only how often the U unique windows
+  repeat. Muennighoff et al. 2023: D' = U + U·R*·(1 − e^(−R/R*)), R = D/U − 1; their R* = 15.4 on text. We scan R*.
+* N is ~18.6M for every model, so the fit gives E_m = E + A/N^α.
+* E from the solver: the Dedalus restart at 512 × 128 reproduces step 1 to VRMSE 1.9e-4 (Ra 1e6) and 6.9e-4 (Ra 1e8).
+  That is 1.7% / 2.4% of CNextU-Net 100% / 4 h, and 3e-4 / 6e-4 of the loss in MSE. So E ≈ 0 and E_m ≈ A/N^α.
+  Ra 1e10 is not usable (our time step, D25).
+* Loss: the validation loss logged at the end of each run (normalised MSE on the 64 validation windows; MSE ≈
+  VRMSE², so −10% loss ≈ −5% VRMSE). Training loss: mean of the batch losses logged over the last 10% of the budget.
+* Only annealed endpoints: the 4 h core runs, the dedicated 1 h runs at 10% (`train_1h`) and CNextU-Net 1 h at 100%
+  (`train_1h_f100`), and the learning-rate search's 20-min runs at 1e-3 (seed 0, 512 validation windows). That gives
+  5 / 4 / 4 configurations for CNextU-Net / TFNO / AViT as released. The corrected AViT has 2 (not fitted).
+* Side finding: in validation loss the 4 h runs' unannealed 1 h checkpoints are *not* worse than the dedicated 1 h
+  runs (CNextU-Net 0.0071 vs 0.0081 at 10%; TFNO 0.0171 vs 0.0198; AViT 0.0102 vs 0.0103). The 1 h checkpoints'
+  known deficit (D6) is in VRMSE, which onset dominates.
+
+**Direct tests (no fit), validation loss:**
+
+| Model | 10× data, same budget | More training, same data | val / train at 4 h, 10% / 100% | Floor E_m / L(100%, 4 h) | Capped by |
+|---|---|---|---|---|---|
+| CNextU-Net | −7.7% (4 h), −1.6% (1 h) | 20 min→1 h −50% (×3); 1 h→4 h −50% (10%), −53% (100%) | 1.47 / 1.21 | 33–41% (R* ≥ 50) | training time |
+| TFNO | −4.8% | −29% (×3), −27% (×4) | 1.13 / 1.06 | 50–68% (R* ≥ 50) | capacity, then training time |
+| AViT (corrected) | −12% (seed spread at 10%: 10%) | 1 h checkpoint→4 h −33% / −45% | 1.45 / 1.16 | not fitted | training time, mild data limit at 10% |
+| AViT as released | −33% | −19% (×3), −3% (×4, 10%); checkpoint at 100% −24% | 3.14 / 1.31 | 3–100% (R* 8–30) | data, at 10% |
+
+**Reading.**
+* CNextU-Net: every 3–4× of training halves the loss; 10× data gives 2–8%. At 100% it makes 2.8 passes, so D' ≈ D.
+  The best fit (R* = 100) predicts fresh data at the same budget −0.3% and 16 h at 100% −40% (0.00226 vs 0.00380).
+  The released CNextU-Net (same size and data, longer training) bounds the floor at ≤ (0.0382/0.0489)² ≈ 0.61 of our
+  loss, which agrees with the fit.
+* TFNO: training loss 4.2–4.5× CNextU-Net's and within 6–13% of its validation loss, so it cannot fit even the
+  windows it has seen. Its floor is half to two thirds of its loss, consistent with the Fourier truncation (|k_x| ≤
+  12.6; 87–95% of the true one-step change lies above it, section 3). The fit gives −21% for 4× training.
+* AViT as released memorises the 10% subset (175 passes; training loss halves from 1 h to 4 h while validation moves
+  3%). This is where its −16.5% "data effect" in developed VRMSE came from. Corrected, it behaves like CNextU-Net.
+* β: 0.71 (CNextU-Net) and 0.44–0.60 (TFNO), against 0.095 for language data (Kaplan): our D axis is early training,
+  so the models sit on the steep part of the curve.
+
+**Caveats.**
+* The floor depends on R*. With R* = 15.4, CNextU-Net's fit misses by 9% rms (log), against 3% seed noise. Only
+  R* ≥ 50 fits, so repeated windows keep their value longer than repeated text.
+* Without the 20-min points (another validation sample) no floor is constrained (0–100%; `floor_without_20m.csv`).
+  The direct tests do not need them.
+* One model size: A and α cannot be separated. The learning rate is not re-tuned per budget (Porian et al. 2024).
+  One-step loss only.
+
+**Future work (in the report, Section 12; not run, no time; ~40 SU per paid GPU-hour):**
+* Model size: CNextU-Net and the corrected AViT at half and a quarter of the width (≈ ¼ and 1/16 of the parameters,
+  4.6M / 1.2M). One seed, 1 h, 10% and 100%: 8 runs, ~12 GPU-h. A larger CNextU-Net does not fit batch 64 in fp32
+  (58.7 GB now).
+* TFNO with about 2× the modes per direction (e.g. 32 × 17), 100%, 1 h and 4 h: ~7 GPU-h.
+* 30% data at 4 h for the three families (the nested subset is committed): ~15 GPU-h.
+* CNextU-Net 16 h at 100%, to test the predicted −40%: ~18 GPU-h.
+* Total ~35 GPU-h (~1,400 SU) without the 16 h run, ~53 (~2,100 SU) with it.
+* Also: per-size learning-rate search, fits to rollout scores, and solver grids as low-fidelity training data.
+
+Report: `reports/final_acl.tex` builds clean, 33 pages (was 30; the new section adds 2.5 pages). New references:
+Kaplan 2020, Hoffmann 2022, Muennighoff 2023, Porian 2024 (arXiv pages checked 2026-12-01). 246 tests pass.

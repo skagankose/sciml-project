@@ -1360,3 +1360,15 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     * new layouts of the trajectory and rollouts backups.
   * The trajectory backup has an 11.7 pt vertical overflow, which is not visible; the 2.3 pt one on the AViT backup
     remains. 27 pages.
+* 2026-12-11: `reports/final_acl.tex`, main-text captions shortened (owner): 12 captions, 920 -> 462 words.
+  * Table 1 (`tab:models`), Table 6 (`tab:choice`, already short) and the appendix captions are unchanged.
+  * Each caption keeps:
+    * what is plotted, with its data and budget;
+    * the bold rule and the footnote symbols;
+    * the published values in Table 2;
+    * the seed spread in Table 4;
+    * a one-line reading of the snapshots.
+  * Dropped as said elsewhere: definitions in Section 2 (onset cut, AViT as released), encodings shown by the legends
+    and panel titles, the solver at Ra 1e10, appendix pointers, and the 10% models in Fig. 3.
+  * 24 pages, no overfull boxes or undefined references. The main text still ends on page 9 (Table 6 and the AI
+    statement). Backup: scratchpad `final_acl_before_captions.tex`.

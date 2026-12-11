@@ -138,10 +138,8 @@ We consider a two-dimensional configuration with buoyancy $b$ (the temperature v
 \begin{figure*}[tp]
 \centering
 \figureorpending{fig_system_1e8.pdf}{width=0.75\textwidth}
-\caption{The physical system. True buoyancy (temperature) at frame 83 of 200, in developed convection, for a
-test trajectory at $\mathrm{Ra}=10^8$ and $\mathrm{Pr}=1$. The bottom wall is hot ($b=1$), the top wall is cold
-($b=0$), gravity points down, and the domain is periodic in $x$. Hot plumes rise from the bottom wall and cold plumes
-sink from the top wall.}
+\caption{True buoyancy (temperature) at frame 83 of a test trajectory at $\mathrm{Ra}=10^8$ and
+$\mathrm{Pr}=1$. Hot plumes rise from the heated bottom wall and cold plumes sink from the cooled top wall.}
 \label{fig:system}
 \end{figure*}
 
@@ -281,9 +279,8 @@ fixed code.
 \begin{figure}[t]
 \centering
 \figureorpending{fig_avit_main.pdf}{width=\columnwidth}
-\caption{Buoyancy after a 30-step rollout from frame 80 at $\mathrm{Ra}=10^8$ and $\mathrm{Pr}=1$. The panels show
-the true flow, The Well's AViT as released and the corrected AViT, both trained with our recipe on 100\% of the data
-for four hours (seed 0).}
+\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for the
+true flow, The Well's AViT as released and the corrected AViT, both trained on 100\% of the data for four hours.}
 \label{fig:avitmain}
 \end{figure}
 
@@ -324,12 +321,9 @@ AViT as released, 4 h & 100\% & 0.112 $\pm$ 0.000 & 0.245 $\pm$ 0.000 & 0.0636 $
 Persistence & -- & 0.199 & 0.116 & 0.2292 & 0.202 \\
 \bottomrule
 \end{tabular}
-\caption{One-step test VRMSE, given as mean $\pm$ standard deviation over the two seeds (0.000 means below 0.0005).
-Onset and developed windows are split at each trajectory's onset frame. Bold marks the best of our models at each
-budget and data fraction. In the last column the paper reports 0.670 for the released CNextU-Net and 0.657 for the
-released TFNO. $^{*}$Run with the paper-era forward pass, which skips the Fourier layers. AViT as released is The
-Well's AViT trained with our recipe (Section~\ref{sec:pipeline}). The numerical solver ran on only three regimes, so
-it is compared with the models separately (Section~\ref{sec:robust}).}
+\caption{One-step test VRMSE (mean $\pm$ standard deviation over two seeds). Bold marks the best of our models
+at each budget and data fraction. The paper reports 0.670 for the released CNextU-Net and 0.657 for the released TFNO
+in the last column. $^{*}$Paper-era forward pass, which skips the Fourier layers.}
 \label{tab:test}
 \end{table*}
 
@@ -343,10 +337,8 @@ This section compares the three model families across two training-data fraction
 \centering
 \figureorpending{fig_test_by_window.pdf}{width=\columnwidth}
 
-\caption{One-step test VRMSE against the start frame of the window, averaged over the 175 test trajectories, for
-our models trained on 100\% of the data for four hours, the released CNextU-Net and persistence. Lines show the seed
-mean and bands the range over seeds. The 10\% models follow the same curves at slightly higher error
-(Table~\ref{tab:test}).}
+\caption{One-step test VRMSE against the start frame of the window (mean over the 175 test trajectories)
+for our four-hour models trained on 100\% of the data, with bands for the range over seeds.}
 % Dark shading: before the earliest onset frame; light
 % shading: between the earliest and the latest, where the phase depends on the trajectory.
 \label{fig:testwindow}
@@ -355,10 +347,8 @@ mean and bands the range over seeds. The 10\% models follow the same curves at s
 \begin{figure*}[b]
 \centering
 \figureorpending{fig_data_scaling.pdf}{width=\textwidth}
-\caption{Test VRMSE against the fraction of training data after one hour (open markers, dashed lines) and four hours
-(filled markers, solid lines) of training, shown as the seed mean with the range over seeds. The panels show (a) the
-one-step error in developed convection, (b) the one-step error during onset and (c) the error after 30 rollout steps
-from frames 80 and 140. The dashed black line marks the released CNextU-Net and the dotted line persistence.}
+\caption{Test VRMSE against the fraction of training data after one and four hours of training (seed mean
+and range over seeds).}
 \label{fig:scaling}
 \end{figure*}
 
@@ -395,11 +385,9 @@ Released & 0.224 & 0.733 & \textbf{0.038} & \textbf{0.038} & \textbf{0.037} & \t
 Persistence & 0.199 & \textbf{0.116} & 0.229 & 0.228 & 0.222 & 0.226 \\
 \bottomrule
 \end{tabular}
-\caption{One-step test VRMSE over all windows, during onset and in developed convection, for our models trained on
-100\% of the data for four hours (seed mean), The Well's released CNextU-Net and persistence. The onset column and the
-first developed column use our cut, the frame at which the kinetic energy reaches 10\% of its developed level. The
-other columns move the cut to 25\% or 50\% of that level, or to frame 50 for every trajectory. Bold marks the best
-value in each column.}
+\caption{One-step test VRMSE (100\% data, four hours, seed mean). The developed columns place the onset
+cut at 10\% (ours), 25\% or 50\% of the developed kinetic energy, or at frame 50. Bold marks the best value in each
+column.}
 \label{tab:onsetsplit}
 \end{table}
 
@@ -424,35 +412,27 @@ AViT as released, 4 h & 100\% & 5.64 / 0.83 / 0.69 & 0.61 / 0.81 / 0.89 & 61 / 1
 Persistence & -- & 0.68 / 0.86 / 0.54 & 0.94 / 1.00 / 1.00 & 0.27 / 0.50 & 27\% \\
 \bottomrule
 \end{tabular}
-\caption{Rollouts of the four-hour models on the test set, in physical-field VRMSE unless stated otherwise (mean over
-the two seeds). The middle column gives the fraction of the 525 rollouts (175 trajectories $\times$ 3 start frames)
-whose error stays below each threshold at every step through step 30. The right column follows the paper's Table 3
-protocol, with rollouts from frame 0 averaged over steps 6--12 and 13--30 (the paper reports values above 10 in both
-windows). The last column gives the median error of the Nusselt number averaged over each rollout from frames 80
-and 140. Bold marks the best of our models. The seed standard deviation is at most 0.014 for the error after 30
-steps from frames 80 and 140 (up to 0.38 from frame 20, during onset) and at most 0.04 for the fraction below
-VRMSE 1.}
+\caption{Rollouts of the four-hour models on the test set (physical-field VRMSE, seed mean). The fractions
+count all 525 rollouts (175 trajectories $\times$ 3 start frames). Bold marks the best of our models. Seed standard
+deviations are at most 0.014 for the error after 30 steps from frames 80 and 140 and at most 0.04 for the
+fractions.}
 \label{tab:rollout}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
 \figureorpending{fig_rollouts.pdf}{width=\textwidth}
-\caption{Rollouts of our four-hour models (seed mean), the released CNextU-Net and persistence. Solid lines show
-models trained on 100\% of the data and dashed lines models trained on 10\%. (a) VRMSE at each step, averaged over
-the rollouts from frames 80 and 140 (developed convection). (b) Fraction of all 525 rollouts that have stayed below
-VRMSE 1 up to each step (Kaplan--Meier survival).}
+\caption{Rollouts of the four-hour models (seed mean). (a) VRMSE at each step in developed convection.
+(b) Fraction of rollouts that have stayed below VRMSE 1 (Kaplan--Meier survival).}
 \label{fig:rollouts}
 \end{figure*}
 
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_snapshots_f100_buoyancy_step30_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}{width=0.95\columnwidth}
-\caption{Buoyancy (temperature) of one test trajectory at $\mathrm{Ra}=10^8$ and $\mathrm{Pr}=1$ after a 30-step
-rollout from frame 80, in developed convection. The panels show the true flow and our four-hour models trained on
-100\% of the data (seed 0), each fed its own predictions. Bright regions are warm and dark regions are cold. AViT keeps
-the plumes in place, CNextU-Net shifts some of them, and TFNO blurs them and builds a spurious warm layer along the
-bottom wall.}
+\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for the
+true flow and our four-hour models trained on 100\% of the data. AViT keeps the plumes in place, CNextU-Net shifts
+some of them, and TFNO blurs them.}
 \label{fig:snapshots}
 \end{figure}
 
@@ -460,20 +440,17 @@ bottom wall.}
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_solver_main_col.pdf}{width=\columnwidth}
-\caption{The numerical solver against AViT (100\% data, four hours, seed mean) on the same 10 rollouts per regime at
-$\mathrm{Pr}=1$. Each panel shows the VRMSE at each rollout step for the six solver grids (dark for fine grids, light
-for coarse ones), AViT, the released CNextU-Net and persistence. Panel titles name the coarsest grid that matches AViT
-and its time per forecast in seconds. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, as Appendix~\ref{app:solver}
-shows together with the limit set by the solver's time step.}
+\caption{VRMSE at each rollout step for the six solver grids (dark for fine, light for coarse) and AViT
+(100\% data, four hours) on 10 rollouts per regime at $\mathrm{Pr}=1$. Panel titles name the coarsest grid that
+matches AViT and its time per forecast.}
 \label{fig:solvermain}
 \end{figure}
 
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_noise_main.pdf}{width=\columnwidth}
-\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian noise added
-to the four input frames, for the four-hour models trained on 100\% of the data (seed mean) and for persistence.
-Appendix~\ref{app:noise} gives the results for both data fractions and for rollouts.}
+\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian
+noise added to the input frames (100\% data, four hours, seed mean).}
 \label{fig:noisemain}
 \end{figure}
 
@@ -572,11 +549,9 @@ TFNO & $-5$\% & $-27$/$-23$\%$^{\dagger}$ & 1.13/1.06 & capacity \\
 AViT & $-12$\% & $-33$/$-45$\%$^{\dagger}$ & 1.45/1.16 & time \\
 \bottomrule
 \end{tabular}
-\caption{What limits each model. The first two columns give the change in validation loss (normalised MSE) with ten
-times as many training windows and with four hours of training instead of one. The third gives the ratio of
-validation to training loss after four hours. The last column names the limit this suggests, training time
-or capacity. $^{\dagger}$Partly from the one-hour checkpoint of the four-hour run
-(Appendix~\ref{app:scaling}).}
+\caption{Change in validation loss with ten times more data and with four hours of training instead of
+one, and the ratio of validation to training loss after four hours. $^{\dagger}$Partly from the one-hour checkpoint
+of the four-hour run.}
 \label{tab:scalinglaw}
 \end{table}
 

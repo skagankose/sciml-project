@@ -1286,3 +1286,15 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     Fig."); the snapshot, solver and noise figures are defined after the rollouts figure with `[!tb]`. Main text now
     ends on page 8 (Sec. 4, check-in response and AI statement), References from page 9; 22 pages, no overfull
     boxes or undefined references. Typo "mote" in Appendix G fixed.
+* 2026-12-11: `reports/final_acl.tex`, final-submission gaps closed (owner; the cover page stays):
+  * Section 3.2 gains "Heat Transport" (Nusselt median error AViT 5-7%, TFNO 20-21%, CNextU-Net 49%, released
+    CNextU-Net about twice the true heat; CNextU-Net second in VRMSE but last in heat transport), so a physical metric
+    sits beside the pointwise error in the main text.
+  * Section 3.4 gains "What Did Not Work" (a)-(e): more data helped little; TFNO least accurate (Fourier truncation);
+    no model beats persistence during onset (velocity); a coarse solver beats every network at Ra 1e6; TFNO 100% after
+    one hour keeps 21-25% of rollouts below VRMSE 1 against 53-67% at 10% (cause not found). "Beyond Model Choice"
+    removed (its two points repeat Sections 3.2, 3.3 and this paragraph).
+  * Table 4 (rollouts) caption gives the seed spread: std at most 0.014 at step 30 from frames 80 / 140 (up to 0.38
+    from frame 20) and 0.04 in the fraction below VRMSE 1 (`outputs/findings/fraction_comparison.csv`).
+  * Footnote with the repository link on the Introduction's first sentence. Check-in response tightened.
+  * Main text still ends on page 8 (References from page 9); 22 pages, no overfull boxes or undefined references.

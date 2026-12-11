@@ -124,7 +124,9 @@ single forecast.
 \label{sec:intro}
 
 The study asks which of three neural-network families (Table~\ref{tab:models}) forecasts
-Rayleigh--B\'enard convection most usefully when training data and compute are limited. Each model learns the same
+Rayleigh--B\'enard convection most usefully when training data and compute are limited.\footnote{Code, frozen
+task manifests and instructions to reproduce every result: \url{https://github.com/skagankose/sciml-project}.} Each
+model learns the same
 forecasting task: from four consecutive frames of buoyancy, pressure and both velocity components it predicts the
 next frame, and longer forecasts come from feeding its predictions back in (autoregressive rollout); each trajectory
 gives 196 one-step windows.
@@ -428,7 +430,8 @@ Persistence & -- & 0.68 / 0.86 / 0.54 & 0.94 / 1.00 / 1.00 & 0.27 / 0.50 \\
 \caption{Rollouts on the test set, physical-field VRMSE unless stated, mean over the two seeds. Middle column:
 fraction of the 525 rollouts (175 trajectories $\times$ 3 start frames) whose error stays below each threshold at
 every step through step 30. Right: the paper's Table 3 protocol, rollouts from frame 0 (published: $>10$ in both
-windows). Bold: best of our models. Four-hour models only.}
+windows). Bold: best of our models. Four-hour models only. Seed standard deviations: at most 0.014 after 30 steps
+from frames 80 and 140 (up to 0.38 from frame 20, during onset) and 0.04 in the fraction below VRMSE 1.}
 \label{tab:rollout}
 \end{table*}
 
@@ -525,6 +528,12 @@ along the bottom wall.
 % The Well's AViT as released breaks instead into vertical strips 16 pixels wide
 (Appendix~\ref{app:avit}).
 
+\textbf{Heat Transport.} The Nusselt number, the heat carried across the layer relative to conduction, is the
+physical quantity of interest in Rayleigh--B\'enard convection. Averaged over each 30-step rollout from developed flow
+and compared with the truth, AViT's median error is 5--7\%, TFNO's 20--21\% and CNextU-Net's 49\%, and the released
+CNextU-Net carries about twice the true heat (Appendix~\ref{app:nusselt}). A low pointwise error does not guarantee
+the right physics: CNextU-Net is second in VRMSE but last in heat transport.
+
 \textbf{What Limits Each Model.} To see whether data, training time or the architecture
 caps each model, we changed one factor at a time (Appendix~\ref{app:scaling}). Ten times more data at the same training
 lowers the validation loss by only 5--12\%, while four hours of training instead of one lowers it by 23--53\%
@@ -594,11 +603,15 @@ model overall and leads at both budgets and both data fractions; the other two f
 specific needs: CNextU-Net for noisy inputs and TFNO for the fastest single forecast.
 % A low pointwise error does not by itself guarantee the right physics: CNextU-Net is second in VRMSE but last in heat transport.
 
-\textbf{Beyond Model Choice.} Two further results help to interpret the comparison. AViT and CNextU-Net are limited
-mainly by training time rather than by data, whereas TFNO is limited by its Fourier truncation
-(Section~\ref{sec:results}). And a trained network is not always worth it: at $\mathrm{Ra}=10^6$ a coarse solver grid
-is as accurate as every network, at $10^8$ only the full grid matches AViT, and at $10^{10}$ none does
-(Section~\ref{sec:robust}).
+\textbf{What Did Not Work.} (a) More data helped little: ten times more improves no model by more than 5\% one step
+ahead or 6\% over 30 steps, because the models are limited by training time, and it does not close the gap to the
+longer-trained released CNextU-Net (Section~\ref{sec:results}). (b) TFNO stays the least accurate at every budget: its
+Fourier layers keep only the coarsest modes, while most of the one-step change is finer. (c) No model beats
+persistence on average during onset: copying a nearly still frame is almost exact, while the models' velocity errors
+are large relative to the tiny velocity variation (Appendix~\ref{app:fields}). (d) At $\mathrm{Ra}=10^6$ a coarse
+solver grid is far more accurate than every network for about three times AViT's cost (Section~\ref{sec:robust}).
+(e) After one hour, TFNO trained on 100\% of the data keeps only 21--25\% of its rollouts below VRMSE 1, against
+53--67\% at 10\%, in both seeds; its four-hour runs are stable, and we did not find the cause.
 
 % \textbf{Negative results.} (a) 10 time more data improves no model by more than 5\% one step ahead or 6\% over 30
 % steps, and does not close the gap to the longer-trained released CNextU-Net. (b) A low one-step error guarantees
@@ -638,18 +651,14 @@ one-factor tests of Appendix~\ref{app:scaling}. Doubling TFNO's Fourier modes wo
 \section*{Response to the Check-in Feedback}
 \addcontentsline{toc}{section}{Response to the Check-in Feedback}
 
-The check-in feedback answered five questions; each answer was followed. (1) \emph{Solver baseline, bounded.} Dedalus
-was run only on three regimes ($\mathrm{Ra}=10^6$, $10^8$, $10^{10}$; ten rollouts each) on five coarser grids and the
-full one, to find the coarsest grid that matches the networks and compare its cost (Section~\ref{sec:robust},
-Appendix~\ref{app:solver}); the match was taken against AViT, the most accurate model after its correction, and is
-also given for CNextU-Net and TFNO. (2) \emph{Nusselt number.} The time-averaged Nusselt number over each 30-step
-rollout is compared with the true value per Rayleigh number (Appendix~\ref{app:nusselt}). (3)
-\emph{No full-length TFNO.} None was trained; the released TFNO's error is documented (Appendix~\ref{app:tfno}) and the
-released CNextU-Net is the full-data reference throughout. (4) \emph{Onset cut per trajectory.} Onset now ends at each
-trajectory's own frame, where its kinetic energy reaches 10\% of its developed-state mean (Section~\ref{sec:setup});
-the fixed cut at frame 50 is reported as a check and changes no ranking (Section~\ref{sec:results}). (5)
-\emph{Physical-field VRMSE as the main metric.} It is used in every result; the paper protocol appears only where we
-compare with the paper (Appendices~\ref{app:upstream} and~\ref{app:metrics}).
+The check-in feedback answered five questions; each answer was followed. (1) \emph{Bounded solver baseline:} Dedalus
+on three regimes and six grids, matched against AViT, the most accurate model after its correction, and also given for
+CNextU-Net and TFNO (Section~\ref{sec:robust}, Appendix~\ref{app:solver}). (2) \emph{Nusselt number:} time-averaged
+over each rollout against the truth, per Rayleigh number (Section~\ref{sec:results}, Appendix~\ref{app:nusselt}). (3)
+\emph{No full-length TFNO:} its error is documented (Appendix~\ref{app:tfno}), and the released CNextU-Net is the
+full-data reference. (4) \emph{Onset cut per trajectory:} at 10\% of the developed kinetic energy, with frame 50 as a
+check (Sections~\ref{sec:setup} and~\ref{sec:results}). (5) \emph{Physical-field VRMSE} is the main metric; the paper
+protocol appears only in comparisons with the paper (Appendices~\ref{app:upstream} and~\ref{app:metrics}).
 
 \section*{Use of AI Tools}
 \addcontentsline{toc}{section}{Use of AI Tools}

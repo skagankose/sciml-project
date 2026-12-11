@@ -1418,3 +1418,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   * The References contents entry is now added right after acl.sty's heading (an `etoolbox` patch in the preamble;
     acl.sty unchanged). Otherwise it recorded page 8 when the main text filled page 8 exactly.
   * Backup: scratchpad `final_acl_before_checkin_fixes.tex`.
+* 2026-12-11: `reports/final_acl.tex`, check-in response answer (4) explained (owner): the onset cut is set
+  dynamically for each trajectory instead of at a fixed frame 50, at the first frame where its kinetic energy reaches
+  10% of its developed level (Section 2). The frame-50 cut is kept as a check in Table 3 and changes no ranking.
+  To stay within 8 pages, three sentence endings were shortened with the same content: "as discussed below" dropped
+  (Section 3.2), "at a given accuracy" (Introduction), "so errors accumulate" (Rollouts). 22 pages, clean build,
+  main text ends on page 8. Backup: scratchpad `final_acl_before_onset_answer.tex`.

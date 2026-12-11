@@ -132,7 +132,7 @@ times its cost per forecast, but at $\mathrm{Ra}=10^8$ only the full grid does, 
 
 High-fidelity numerical simulation of fluid flows is computationally demanding because a solver must resolve the relevant spatial and temporal scales at every time step. Neural-network surrogates shift much of this cost to training and can then generate forecasts rapidly. In our setting, a trained network produces a 30-step forecast in under a quarter of a second on a single GPU. This speed is particularly valuable when repeated forecasts are required, such as in design studies, ensemble prediction, and flow control.
 
-The practical value of a surrogate, however, also depends on the resources required to train it. Scientific training data are typically obtained from costly simulations or experiments, while available GPU time is often limited. Existing benchmarks rarely examine this resource-constrained setting. For example, The Well~\cite{ohana2024well} compares architectures using the complete training dataset and 12 hours of training on an H100 GPU. Although this provides a standardized comparison at a large budget, it does not reveal which model family is preferable when data or compute are scarce, or whether a learned surrogate is ultimately more efficient than a numerical solver at a given level of accuracy.
+The practical value of a surrogate, however, also depends on the resources required to train it. Scientific training data are typically obtained from costly simulations or experiments, while available GPU time is often limited. Existing benchmarks rarely examine this resource-constrained setting. For example, The Well~\cite{ohana2024well} compares architectures using the complete training dataset and 12 hours of training on an H100 GPU. Although this provides a standardized comparison at a large budget, it does not reveal which model family is preferable when data or compute are scarce, or whether a learned surrogate is ultimately more efficient than a numerical solver at a given accuracy.
 
 \textbf{Study objective.}
 We compare three neural-network families (Table~\ref{tab:models}) under limited data and training budgets on one
@@ -375,8 +375,7 @@ too smooth, as the blurred plumes in Fig.~\ref{fig:snapshots} show (Appendix~\re
 spectra). 
 % and Appendix~\ref{app:scaling} in the training and validation losses). 
 Finally, ten times more data lowers the
-developed-convection error by only 3--5\%, whereas four hours of training instead of one lowers it by up to 35\%, as
-discussed below.
+developed-convection error by only 3--5\%, whereas four hours of training instead of one lowers it by up to 35\%.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -499,7 +498,7 @@ developed convection, since our CNextU-Net's error only falls from 1.32 to 1.28 
 \textbf{Rollouts} (Table~\ref{tab:rollout}, Fig.~\ref{fig:rollouts}). The models were trained to predict one step
 ahead from true frames. In a rollout, however, they receive their own slightly wrong outputs as inputs,
 %~\cite{brandstetter2022mp},
-so errors can grow from step to step.
+so errors accumulate.
 %~\cite{mccabe2023stability}, 
 %and the model that is best one step ahead need not be the most stable. 
 %Below, ranges are over the two data fractions.
@@ -682,8 +681,10 @@ matched against AViT in Section~\ref{sec:robust} and against CNextU-Net in Appen
 $128\times32$ and $256\times64$ grids match CNextU-Net at $\mathrm{Ra}=10^6$ and $10^8$. (2) The rollout-averaged
 Nusselt number is compared with the truth for each Rayleigh number (Section~\ref{sec:results}, with the per-regime
 table in Appendix~\ref{app:nusselt}). (3) No full-length TFNO was trained. Appendix~\ref{app:tfno} documents the
-released TFNO's error, and the released CNextU-Net is the full-data reference. (4) The onset cut is set for each
-trajectory, with frame 50 as a check (Table~\ref{tab:onsetsplit}). (5) Physical-field VRMSE is the main metric, and
+released TFNO's error, and the released CNextU-Net is the full-data reference. (4) Instead of a fixed frame 50, the onset
+cut is set dynamically for each trajectory, at the first frame where its kinetic energy reaches 10\% of its
+developed level (Section~\ref{sec:setup}). The fixed cut at frame 50 is kept as a check in Table~\ref{tab:onsetsplit}
+and changes no ranking. (5) Physical-field VRMSE is the main metric, and
 the paper protocol is used only for comparisons with the paper (Appendix~\ref{app:metrics} compares the two).
 
 \section*{Use of AI Tools}

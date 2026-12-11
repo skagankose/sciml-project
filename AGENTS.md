@@ -1372,3 +1372,19 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     and panel titles, the solver at Ra 1e10, appendix pointers, and the 10% models in Fig. 3.
   * 24 pages, no overfull boxes or undefined references. The main text still ends on page 9 (Table 6 and the AI
     statement). Backup: scratchpad `final_acl_before_captions.tex`.
+* 2026-12-11: `reports/final_acl.tex`, appendix shortened (owner): prose 2,536 -> 2,158 words, captions 1,176 -> 818
+  (all 22 shortened, same rules as the main text). Every analysis, setting and finding of our own is kept.
+  * Removed as found in The Well:
+    * Appendix A's Ra / Pr equation with its symbols, the air / water Prandtl numbers, and the dataset's initial
+      amplitudes and noise seeds;
+    * Appendix C's activation row and the paper's learning-rate grid;
+    * Appendix F's sentence on how the data were generated;
+    * Appendix G's scaling-law background.
+  * Appendix A is now "Data Details": subset sizes and the vertical-grid finding, with how we identified the nodes.
+    The main text's Physical System paragraph now cites The Well for the definitions of Ra and Pr.
+  * Removed as repeats:
+    * the appendices intro's list (the contents page lists them);
+    * the AViT noise numbers in B.2 (in Table 9);
+    * Appendix I's storage and vertical-grid details (now pointers to Appendices H and A).
+  * 23 pages (was 24), clean build. The main text is unchanged apart from that sentence. Backup: scratchpad
+    `final_acl_before_appendix_cut.tex`.

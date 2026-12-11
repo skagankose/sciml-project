@@ -1307,3 +1307,13 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   "(Appendix B.2)." after the snapshot paragraph became a sentence pointing to Fig. 2. To keep the main text within 8
   pages: Section 2's opening sentence removed, the Section 3.2 and one-step intros condensed, the Future Work opening
   shortened; a missing full stop in Rollouts fixed. 22 pages, References from page 9, clean build.
+* 2026-12-11: `reports/final_acl.tex`, readability pass over the whole report (owner): every paragraph and caption
+  rewritten in full sentences, without colons or semicolons used to compress text and without sentence fragments
+  (e.g. the Models paragraph, the "Four-hours" / "One-hour" run-in labels in Rollouts, "computes following", the
+  Table 5 cells). Same content and numbers, plus a definition of the VRMSE symbols and the note that predicting the
+  spatial mean scores about 1. Two inconsistencies corrected: the abstract's solver cost at Ra 1e8 ("3,000 times its
+  cost" mixed wall time with the cost used at Ra 1e6; now about 95 times its cost per forecast, 0.142 vs 0.0015 SU;
+  Section 3.3 gives both), and Table 5's AViT lead over CNextU-Net (11--13% below, not 13--15%). Heat transport now
+  listed among the main-text measures in Section 2. Not shortened for the page limit (owner will): 24 pages, main
+  text ends on page 9 (Table 5, check-in response, AI statement), clean build. Backup: scratchpad
+  `final_acl_before_readability.tex`.

@@ -426,6 +426,26 @@ fractions.}
 \label{fig:rollouts}
 \end{figure*}
 
+% Table 5 defined before the snapshot figure, so it takes the top of the left column on its page and the
+% snapshot figure the right column (owner, 2026-12-11).
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+& 10$\times$ more & 4\,h instead & Validation / & Limited \\
+Model & data & of 1\,h & training loss & by \\
+\midrule
+CNextU-Net & $-8$\% & $-53$\% & 1.21 & training \\
+TFNO & $-5$\% & $-23$\% & 1.06 & capacity \\
+AViT & $-12$\% & $-45$\% & 1.16 & training \\
+\bottomrule
+\end{tabular}
+\caption{Change in validation loss with ten times more data and with four hours of training instead of one, and
+the ratio of validation to training loss. }
+\label{tab:scalinglaw}
+\end{table}
+
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_snapshots_f100_buoyancy_step30_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}{width=0.95\columnwidth}
@@ -529,27 +549,6 @@ capacity to fit the data, and since their loss still falls with more training, t
 TFNO's loss, in contrast, is high even on its own training windows, and its validation loss is only 1.06 times its
 training loss (1.13 with 10\% of the data). TFNO is therefore
 limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes. More details of this analysis can be found  in appendix~\ref{app:scaling}.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lcccl@{}}
-\toprule
-& 10$\times$ more & 4\,h instead & Validation / & Limited \\
-Model & data & of 1\,h & training loss & by \\
-\midrule
-CNextU-Net & $-8$\% & $-53$\% & 1.21 & training \\
-TFNO & $-5$\% & $-23$\% & 1.06 & capacity \\
-AViT & $-12$\% & $-45$\% & 1.16 & training \\
-\bottomrule
-\end{tabular}
-\caption{Change in validation loss with ten times more data and with four hours of training instead of one, and
-the ratio of validation to training loss (100\% data, four hours). The one-hour losses of TFNO and AViT are
-checkpoints of their four-hour runs.}
-\label{tab:scalinglaw}
-\end{table}
-
-
 
 \subsection{A Numerical Solver and Noisy Inputs}
 \label{sec:robust}
@@ -1298,5 +1297,3 @@ of its runs, at a cost of 26 GPU-hours. Our solver's time step, larger than that
 limits the solver comparison at $\mathrm{Ra}=10^{10}$ only (Appendix~\ref{app:solver}).
 
 \end{document}
-
-re

@@ -1459,3 +1459,8 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   their four-hour runs. The "Limits of Each Model" paragraph quotes the table's ratios, 1.16-1.21 and 1.06, with the
   10% values in parentheses (1.45-1.47 and 1.13). Its 5-12% and 23-53% ranges still hold. Committed with the owner's
   uncommitted edits (snapshot caption, section title, figure width). 22 pages; the main text ends on page 8 again.
+* 2026-12-11: `reports/final_acl.tex`, Table 5 (`tab:scalinglaw`) moved to the top of the left column (owner). It is now
+  defined just before the snapshot figure, so it sits at the top of page 6's left column, above the "Limits of Each
+  Model" paragraph. The snapshot figure (Fig. 6) moves to the top of the right column (the owner's earlier,
+  interrupted request). Page 7 (Figs. 7-8, Sections 3.3-3.4) is unchanged. 22 pages, clean build, main text ends on
+  page 8. Committed with the owner's edits (Table 5 caption shortened; a stray "re" after \end{document} removed).

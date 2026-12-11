@@ -1424,3 +1424,8 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   To stay within 8 pages, three sentence endings were shortened with the same content: "as discussed below" dropped
   (Section 3.2), "at a given accuracy" (Introduction), "so errors accumulate" (Rollouts). 22 pages, clean build,
   main text ends on page 8. Backup: scratchpad `final_acl_before_onset_answer.tex`.
+* 2026-12-11: `reports/final_acl.tex`, Section 4 renamed "Closing Remarks" (was "Limitations and Future Work";
+  owner asked for a better-fitting name). Since the owner's edit made "Response to the Check-in Feedback" and "Use
+  of AI Tools" its unnumbered subsections, the section holds all four parts. Their contents entries are now
+  subsection-level, aligned with the numbered subsection titles (`\numberline{}`). 22 pages, clean build, main text
+  ends on page 8.

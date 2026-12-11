@@ -646,7 +646,7 @@ instability.
 % Section 4 starts a new page so it sits under Table 6 (defined in Section 3.3, placed at the top of that page)
 % (owner, 2026-12-08). A single \newpage works because Section 3.4 ends in the right column of the page before.
 
-\section{Limitations and Future Work}
+\section{Closing Remarks}
 \label{sec:future}
 
 \textbf{Limitations.} Several choices limit how far these results generalise. Each configuration was trained with
@@ -673,8 +673,8 @@ between models.
 % ensembles~\cite{lakshminarayanan2017ensembles} or conformal intervals~\cite{angelopoulos2021gentle} would compare how
 % far each model's forecasts can be trusted along a rollout.
 
-\section*{Response to the Check-in Feedback}
-\addcontentsline{toc}{section}{Response to the Check-in Feedback}
+\subsection*{Response to the Check-in Feedback}
+\addcontentsline{toc}{subsection}{\protect\numberline{}Response to the Check-in Feedback}
 
 We followed each of the five check-in answers. (1) The solver ran on three regimes and six grids. It is
 matched against AViT in Section~\ref{sec:robust} and against CNextU-Net in Appendix~\ref{app:solver}, where the
@@ -687,8 +687,8 @@ developed level (Section~\ref{sec:setup}). The fixed cut at frame 50 is kept as 
 and changes no ranking. (5) Physical-field VRMSE is the main metric, and
 the paper protocol is used only for comparisons with the paper (Appendix~\ref{app:metrics} compares the two).
 
-\section*{Use of AI Tools}
-\addcontentsline{toc}{section}{Use of AI Tools}
+\subsection*{Use of AI Tools}
+\addcontentsline{toc}{subsection}{\protect\numberline{}Use of AI Tools}
 
 We used Claude Code (Anthropic) as a coding assistant throughout the project. Under our direction it wrote and
 tested most of the code (data pipeline, training, evaluation, cluster job scripts and figure scripts), checked

@@ -105,19 +105,18 @@
 \twocolumn % back to two columns; no title block here, since the cover carries the title and author
 
 \begin{abstract}
-Neural networks enable rapid fluid-flow forecasting after training, but obtaining simulation data and GPU resources is costly, and benchmarks usually consider only one large training budget. We compare three model
-families, CNextU-Net, TFNO and AViT, on forecasting Rayleigh--B\'enard convection when trained on 10\% or 100\% of the
-training trajectories for one or four hours on one GPU. Our main findings are the following. (1) The Well's code
-contains two errors. Its released TFNO was trained without its Fourier layers, and its 2-D AViT attends along only
-one axis, which makes it the least stable model. (2) Once corrected, AViT is the most accurate and most stable model
-at both budgets and both data fractions. Trained on 10\% of the data, it even outperforms the other two families
-trained on all of it. (3) Four hours of training instead of one reduce the error by up to 35\%, whereas ten times
-more data reduce it by only 3--5\%. (4) Errors during the onset of convection dominate averages over all forecast
-windows and can reverse model rankings, so we report onset and developed convection separately. (5) At
-$\mathrm{Ra}=10^6$, a numerical solver on a coarse grid matches the best network at about three times its cost per
-forecast, but at $\mathrm{Ra}=10^8$ only the full-resolution grid matches it, at about 95 times its cost. (6) The
-other two families have distinct strengths. CNextU-Net is the most robust to noisy inputs, and TFNO is the fastest
-when forecasts are made one at a time.\footnote{The code to reproduce all results is available at \url{https://github.com/skagankose/sciml-project}.}
+Neural networks forecast fluid flows quickly once trained, but simulation data and GPU time are costly, and
+benchmarks usually train with a single large budget. We compare CNextU-Net, TFNO and AViT on forecasting
+Rayleigh--B\'enard convection when trained on 10\% or 100\% of the training trajectories for one or four hours on one
+GPU. Our main findings are the following. (1) The Well's code contains two errors. Its released TFNO was trained
+without its Fourier layers, and its 2-D AViT attends along only one axis. (2) Once corrected, AViT is the most
+accurate and most stable model at both budgets and both data fractions, and trained on 10\% of the data it
+outperforms the other two families trained on all of it. (3) Four hours of training instead of one reduce the error
+by up to 35\%, whereas ten times more data reduce it by only 3--5\%. (4) Errors during the onset of convection
+dominate averages over all forecast windows and can reverse rankings, so we report onset and developed convection
+separately. (5) A numerical solver on a coarse grid matches the best network at $\mathrm{Ra}=10^6$ for about three
+times its cost per forecast, but at $\mathrm{Ra}=10^8$ only the full grid does, at about 95 times its cost.
+(6) CNextU-Net is the most robust to noisy inputs, and TFNO gives the fastest single forecast.\footnote{The code to reproduce all results is available at \url{https://github.com/skagankose/sciml-project}.}
 \end{abstract}
 
 \section{Introduction}
@@ -128,12 +127,20 @@ High-fidelity numerical simulation of fluid flows is computationally demanding b
 The practical value of a surrogate, however, also depends on the resources required to train it. Scientific training data are typically obtained from costly simulations or experiments, while available GPU time is often limited. Existing benchmarks rarely examine this resource-constrained setting. For example, The Well~\cite{ohana2024well} compares architectures using the complete training dataset and 12 hours of training on an H100 GPU. Although this provides a standardized comparison at a large budget, it does not reveal which model family is preferable when data or compute are scarce, or whether a learned surrogate is ultimately more efficient than a numerical solver at a given level of accuracy.
 
 \textbf{Study objective.}
-This study addresses these questions by comparing three neural-network families (Table~\ref{tab:models}) under limited data and training budgets. All models perform the same forecasting task: given four consecutive frames containing buoyancy, pressure, and the two velocity components, they predict all four fields at the next time step. Longer forecasts are generated autoregressively by feeding each prediction back into the model as input. This common setup allows the architectures to be compared directly in terms of predictive performance and computational efficiency.
+We compare three neural-network families (Table~\ref{tab:models}) under limited data and training budgets on one
+task. Each model predicts the four fields at the next time step from four consecutive frames, and longer forecasts,
+called rollouts, feed each prediction back as input.
 
 \textbf{Physical system.}
-Rayleigh--B\'enard convection (Fig.~\ref{fig:system}) is the canonical example of buoyancy-driven flow. It consists of a horizontal fluid layer heated from below and cooled from above. The warm fluid near the bottom is more buoyant than the colder fluid above it. When the buoyancy forcing becomes strong enough to overcome viscous and thermal damping, the fluid begins to overturn, producing rising warm plumes, sinking cold plumes, and thin thermal boundary layers near the walls. This system is therefore a standard test problem for studying turbulence and heat transport.
-
-We consider a two-dimensional configuration with buoyancy $b$ (the temperature variable), velocity $(u,w)$, and pressure $p$ in a $4\times1$ domain. The domain is periodic in the horizontal direction and bounded by a hot bottom wall ($b=1$) and a cold top wall ($b=0$). Two dimensionless parameters characterize each flow regime. The \emph{Rayleigh number} $\mathrm{Ra}$ measures the strength of buoyancy forcing relative to viscous and thermal damping, while the \emph{Prandtl number} $\mathrm{Pr}$ measures the diffusion of momentum relative to that of heat. Both are defined formally in The Well~\cite{ohana2024well,wellrb}. Because each simulation begins from a fluid at rest, the trajectories contain two dynamically distinct stages: an \emph{onset} phase, during which convection develops from the nearly stationary state, and a \emph{developed} phase, in which sustained convective motion has become established.
+Rayleigh--B\'enard convection (Fig.~\ref{fig:system}) is a horizontal fluid layer heated from below and cooled from
+above, and a standard test problem for turbulence and heat transport. When buoyancy overcomes viscous and thermal
+damping, warm plumes rise and cold plumes sink. We use The Well's two-dimensional configuration, with buoyancy $b$
+(the temperature variable), velocity $(u,w)$ and pressure $p$ in a $4\times1$ domain that is periodic in $x$ and
+bounded by a hot bottom wall ($b=1$) and a cold top wall ($b=0$). The Rayleigh number $\mathrm{Ra}$ measures the
+strength of the buoyancy forcing relative to viscous and thermal damping, and the Prandtl number $\mathrm{Pr}$ the
+diffusion of momentum relative to that of heat~\cite{ohana2024well,wellrb}. Each simulation starts from a fluid at
+rest, so every trajectory has an \emph{onset} phase, in which convection develops, followed by a \emph{developed}
+phase of sustained convection.
 
 \begin{figure*}[tp]
 \centering
@@ -243,17 +250,10 @@ A single number over all windows would be misleading, because some comparisons r
 developed convection (Table~\ref{tab:onsetsplit}).
 
 \textbf{Additional Measures.} VRMSE averages the error over fields, regimes and forecast windows, so it cannot show
-where or how a model fails. We therefore also evaluated the models from several further angles, and the main text
-reports those with noteworthy results. Section~\ref{sec:results} examines the \emph{error around each trajectory's
-onset}, which shows how onset dominates any mean over all windows. It also compares the predicted
-\emph{heat transport} with the truth as a physical rather than pointwise measure, and asks \emph{what limits each
-model}, whether data, training time or the architecture. Section~\ref{sec:robust} compares the networks with a
-\emph{numerical solver}, to find the cost at which a classical method matches them, and tests their
-\emph{robustness to noisy inputs}, since measured initial states are never exact. Four further measures, which mostly confirm the
-ranking, are reported in Appendix~\ref{app:results}. These are the \emph{error by Rayleigh number}, which tests
-whether a model's lead holds from gentle to strongly turbulent convection, the \emph{error per field}, since the
-four-field mean can hide which field a model gets wrong, the \emph{kinetic-energy spectrum}, which shows at which
-spatial scales a forecast is wrong, and the \emph{cost to use} each model.
+where or how a model fails. Section~\ref{sec:experiments} therefore also compares the predicted heat transport with
+the truth, asks what limits each model, and tests the models against a numerical solver and with noisy inputs.
+Appendix~\ref{app:results} reports four further measures that mostly confirm the ranking, namely the error by Rayleigh
+number, the error per field, the kinetic-energy spectrum and the cost to use each model.
 
 % \emph{Supporting analyses.} We also ran analyses that support the study but give no separate finding, so they appear
 % only in the appendices: the training curves and the learning-rate search (Appendix~\ref{app:recipe}), the two VRMSE
@@ -279,8 +279,9 @@ fixed code.
 \begin{figure}[t]
 \centering
 \figureorpending{fig_avit_main.pdf}{width=\columnwidth}
-\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for the
-true flow, The Well's AViT as released and the corrected AViT, both trained on 100\% of the data for four hours.}
+\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for The Well's AViT
+as released and the corrected AViT, both trained on 100\% of the data for four hours. Fig.~\ref{fig:snapshots} shows
+the true flow.}
 \label{fig:avitmain}
 \end{figure}
 
@@ -330,7 +331,7 @@ in the last column. $^{*}$Paper-era forward pass, which skips the Fourier layers
 \subsection{Accuracy Under Limited Resources}
 \label{sec:results}
 
-This section compares the three model families across two training-data fractions (10\% and 100\%) and two training-time budgets (one and four hours). We first evaluate single-step accuracy, separately for the onset and developed-convection phases, and quantify the benefit of additional data. We then examine 30-step rollouts and predicted flow fields, followed by analyses of heat transport and scaling behavior over the limited range of budgets.
+
 % The training curves of every run are shown in Appendix~\ref{app:recipe} (Fig.~\ref{fig:curves}).
 
 \begin{figure}[t]
@@ -619,16 +620,13 @@ budgets and both data fractions. The other two families are preferable only for 
 for noisy inputs and TFNO for the fastest single forecast.
 % A low pointwise error does not by itself guarantee the right physics: CNextU-Net is second in VRMSE but last in heat transport.
 
-\textbf{What Did Not Work.} (a) More data helped little. Ten times more data improves no model by more than 5\% one
-step ahead or 6\% over 30 steps, because the models are limited by training time, and it does not close the gap to
-the longer-trained released CNextU-Net (Section~\ref{sec:results}). (b) TFNO remains the least accurate model at
-every budget, because its Fourier layers keep only the coarsest modes while most of the one-step change occurs at
-finer scales. (c) No model beats persistence on average during onset. Copying a nearly still frame is almost exact
-there, whereas the models' velocity errors are large relative to the tiny variation of the velocity. During onset
-their velocity VRMSE is 0.38--0.99 against about 0.20 for persistence, while on buoyancy they still beat persistence
-(0.025--0.038 against 0.058, Appendix~\ref{app:fields}). (d) At $\mathrm{Ra}=10^6$, a coarse solver grid is far more
-accurate than every network at about three times AViT's cost per forecast (Section~\ref{sec:robust}). (e) After one
-hour of training, TFNO trained on 100\% of the data keeps only 21--25\% of its rollouts below VRMSE 1 in both seeds,
+\textbf{What Did Not Work.} Sections~\ref{sec:results} and~\ref{sec:robust} already report three negative results.
+More data helped little, TFNO remained the least accurate model, and at $\mathrm{Ra}=10^6$ a coarse solver grid beat
+every network. Two further results did not work out. (a) No model beats persistence on average during onset. Copying
+a nearly still frame is almost exact there, whereas the models' velocity errors are large relative to the tiny
+variation of the velocity. During onset their velocity VRMSE is 0.38--0.99 against about 0.20 for persistence, while
+on buoyancy they still beat persistence (0.025--0.038 against 0.058, Appendix~\ref{app:fields}). (b) After one hour
+of training, TFNO trained on 100\% of the data keeps only 21--25\% of its rollouts below VRMSE 1 in both seeds,
 compared with 53--67\% when trained on 10\%. Its four-hour runs are stable, and we did not find the cause of this
 instability.
 
@@ -657,14 +655,11 @@ each family was trained at a single size of about 18M parameters.
 % planned in the abstract only input-noise robustness was run; a third seed, a 30\% data fraction and a fourth,
 % recurrent family (ConvLSTM) were dropped at the mid-project check-in for lack of compute.
 
-\textbf{Future Work.} Two extensions would make the comparison fairer and more informative. The first is a
-\emph{scaling-law analysis}. Training each family at two or three model sizes, on 10\%, 30\% and 100\% of the data
-and for one to 16 hours, would allow a scaling law to be fitted for each family. Such a law would show whether a
-model's error is limited by data, training time or model size, extending the one-factor tests of
-Appendix~\ref{app:scaling}. Doubling TFNO's Fourier modes would also test whether its truncation is what holds it
-back. The second extension is a \emph{fairer training recipe}. The learning rate should be tuned for each family,
-since the shared rate lies at the edge of the search range, and additional seeds and an independent 10\% subset would
-quantify the uncertainty in the differences between models.
+\textbf{Future Work.} A scaling-law analysis, training each family at two or three sizes on 10\%, 30\% and 100\%
+of the data for one to 16 hours, would show whether data, training time or model size limits each model, and doubling
+TFNO's Fourier modes would test whether its truncation holds it back. A fairer recipe would tune the learning rate
+for each family, and more seeds with an independent 10\% subset would quantify the uncertainty in the differences
+between models.
 
 % \emph{Measures beyond pointwise error.} VRMSE penalises a plume predicted slightly out of place twice, once where it
 % is missing and once where it appears~\cite{gilleland2009verification}; the spatial correlation between prediction and
@@ -675,17 +670,14 @@ quantify the uncertainty in the differences between models.
 \section*{Response to the Check-in Feedback}
 \addcontentsline{toc}{section}{Response to the Check-in Feedback}
 
-The check-in feedback answered five questions, and we followed each answer. (1) The solver baseline was kept bounded.
-Dedalus ran on three regimes and six grids and was matched against AViT, the most accurate model after its
-correction, as well as against CNextU-Net and TFNO (Section~\ref{sec:robust}, with the setup and costs in
-Appendix~\ref{app:solver}). (2) The Nusselt number is time-averaged over each rollout and compared with the truth for
-each Rayleigh number (Section~\ref{sec:results}, with the per-Rayleigh-number table in Appendix~\ref{app:nusselt}).
-(3) No full-length TFNO was trained. Instead, the error in the released TFNO is documented in
-Appendix~\ref{app:tfno}, and the released CNextU-Net serves as the full-data reference. (4) The onset cut is set for
-each trajectory, at 10\% of the developed kinetic energy, with frame 50 as a check (Sections~\ref{sec:setup}
-and~\ref{sec:results}). (5) The physical-field VRMSE is the main metric, and the paper protocol is used only for
-comparisons with the paper (Appendix~\ref{app:upstream} describes the pipeline check, and Appendix~\ref{app:metrics}
-compares the two variants).
+The check-in feedback answered five questions, and we followed each answer. (1) The solver baseline was kept to
+three regimes and six grids (Section~\ref{sec:robust}, with its setup in Appendix~\ref{app:solver}). (2) The Nusselt
+number is averaged over each rollout and compared with the truth for each Rayleigh number (Section~\ref{sec:results},
+with the per-regime table in Appendix~\ref{app:nusselt}). (3) No full-length TFNO was trained. Appendix~\ref{app:tfno}
+documents the error in the released TFNO instead, and the released CNextU-Net serves as the full-data reference.
+(4) The onset cut is set for each trajectory, with frame 50 as a check (Table~\ref{tab:onsetsplit}). (5) The
+physical-field VRMSE is the main metric, and the paper protocol is used only to compare with the paper
+(Appendix~\ref{app:metrics} compares the two).
 
 \section*{Use of AI Tools}
 \addcontentsline{toc}{section}{Use of AI Tools}

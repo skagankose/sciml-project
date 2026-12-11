@@ -1388,3 +1388,19 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     * Appendix I's storage and vertical-grid details (now pointers to Appendices H and A).
   * 23 pages (was 24), clean build. The main text is unchanged apart from that sentence. Backup: scratchpad
     `final_acl_before_appendix_cut.tex`.
+* 2026-12-11: `reports/final_acl.tex`, main text within 8 pages (owner chose items 1-7 of the proposal, and Fig. 2
+  without its true-flow panel). The main text now ends on page 8 (Table 6, Limitations and Future Work, the check-in
+  response and the AI statement), and the References start on page 9; 22 pages, clean build.
+  * Edits:
+    1. "What Did Not Work" keeps only the onset velocity / buoyancy point and TFNO's one-hour instability, and names
+       the three negatives already reported in Sections 3.2-3.3.
+    2. Introduction: "Study objective" is two sentences (task and rollouts), and "Physical system" is one paragraph.
+    3. Section 2's "Additional Measures" is three sentences.
+    4. Abstract 249 -> 223 words: no "least stable" clause, and findings (2) and (6) condensed.
+    5. Check-in response condensed.
+    6. Section 3.2's preview paragraph removed.
+    7. Future Work in two sentences.
+  * Fig. 2 (`fig_avit_main`, `final_figures.avit_main`) shows only AViT as released and the corrected AViT, still on
+    the true field's colour range. Its caption points to Fig. 6 for the true flow, and it now sits at the top of page
+    3 beside Section 3.1. The slides do not use this figure.
+  * Backup: scratchpad `final_acl_before_8pages.tex`.

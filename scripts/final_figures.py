@@ -952,8 +952,9 @@ def noise_main(noise_t: pd.DataFrame, out: Path) -> list[str]:
 
 def avit_main(visuals: Path, out: Path, rollout: str = "rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080") -> list[str]:
     """Main-text showcase of The Well's AViT as released against the corrected AViT: buoyancy after 30 steps from
-    frame 80, 100% data, 4 h, seed 0, one column, stacked like the snapshot figure."""
-    rows = [("truth", "True flow", INK), ("avit", "AViT as\nreleased", "#7a7a7a"), ("avit_fixed", "AViT\ncorrected", AVIT_GREEN)]
+    frame 80, 100% data, 4 h, seed 0, one column, stacked like the snapshot figure. No true-flow row (owner,
+    2026-12-11: the snapshot figure shows it); the colour range is still the true field's."""
+    rows = [("avit", "AViT as\nreleased", "#7a7a7a"), ("avit_fixed", "AViT\ncorrected", AVIT_GREEN)]
     return _stacked_snapshots(visuals / f"rollout_{rollout}__f100_4h_s0.npz", out, "fig_avit_main",
                               W=COL, label_w=0.72, pw=2.23, gap=0.03, colorbar=True, fontsize=7.5, rows=rows)
 

@@ -1446,3 +1446,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   index is consistent within the deck.
 * 2026-12-11: owner's edit committed: the appendices' one-line intro ("The appendices give details of the main text
   and analyses not shown there.") removed. PDF rebuilt: 22 pages, no overfull boxes or undefined references.
+* 2026-12-11: `fig_nusselt` (Appendix D.5, predicted against true rollout-averaged Nusselt number) redrawn without the
+  vertical bars for the middle 50% of rollouts (owner): `final_figures.nusselt` plots the medians only; the truth line
+  and its band are unchanged. Caption: "Points show the median over the rollouts at each Rayleigh number." The
+  slides use this figure (thumbnail and heat-transport backup) but were not rebuilt (owner: slides stay as presented).
+  Committed with the owner's uncommitted report edits (section titles "Findings and Conclusion", "Discussion and
+  Future Directions"). 22 pages; the main text still runs about 5 lines onto page 9.

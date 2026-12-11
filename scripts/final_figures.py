@@ -567,7 +567,7 @@ def by_rayleigh(outputs: Path, runs: pd.DataFrame, nu: pd.DataFrame, out: Path, 
 
 def nusselt(nu: pd.DataFrame, out: Path) -> list[str]:
     """Predicted against true rollout-averaged Nusselt number per Rayleigh number, after one hour (a) and four (b):
-    medians over the 70 rollouts per Ra (seed mean) with the middle 50% of the rollouts; truth as a band."""
+    medians over the 70 rollouts per Ra (seed mean), without error bars (owner, 2026-12-11); truth as a band."""
     s = nu[nu.rayleigh.notna()].assign(fraction=lambda d: d.fraction.map(lambda x: x if pd.isna(x) else _frac(x)))
     if s.empty:
         return []
@@ -589,8 +589,7 @@ def nusselt(nu: pd.DataFrame, out: Path) -> list[str]:
             if g.empty:
                 continue
             x = g.rayleigh * shift[(m, frac)]
-            ax.errorbar(x, g.nu_pred, yerr=[g.nu_pred - g.nu_pred_q25, g.nu_pred_q75 - g.nu_pred], capsize=1.2,
-                        elinewidth=0.7, **kw)
+            ax.plot(x, g.nu_pred, **kw)
         ax.set_xscale("log")
         ax.set_xticks([1e6, 1e7, 1e8, 1e9, 1e10])
         ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())

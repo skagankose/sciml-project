@@ -1464,3 +1464,8 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   Model" paragraph. The snapshot figure (Fig. 6) moves to the top of the right column (the owner's earlier,
   interrupted request). Page 7 (Figs. 7-8, Sections 3.3-3.4) is unchanged. 22 pages, clean build, main text ends on
   page 8. Committed with the owner's edits (Table 5 caption shortened; a stray "re" after \end{document} removed).
+* 2026-12-11: owner reverted the previous move (Table 5 and the snapshot figure back where they were) and asked for
+  Table 5 at the top of the left column on its own page, page 7. The solver and noise figures (Figs. 7-8) are now
+  defined after Table 5, at the end of the "Limits of Each Model" paragraph, so the table is queued first. Page 7:
+  Table 5 and Fig. 7 in the left column, Fig. 8 at the top of the right column. Page 6 is unchanged; main text ends on
+  page 8; 22 pages, clean build.

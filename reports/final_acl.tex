@@ -426,26 +426,6 @@ fractions.}
 \label{fig:rollouts}
 \end{figure*}
 
-% Table 5 defined before the snapshot figure, so it takes the top of the left column on its page and the
-% snapshot figure the right column (owner, 2026-12-11).
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lcccl@{}}
-\toprule
-& 10$\times$ more & 4\,h instead & Validation / & Limited \\
-Model & data & of 1\,h & training loss & by \\
-\midrule
-CNextU-Net & $-8$\% & $-53$\% & 1.21 & training \\
-TFNO & $-5$\% & $-23$\% & 1.06 & capacity \\
-AViT & $-12$\% & $-45$\% & 1.16 & training \\
-\bottomrule
-\end{tabular}
-\caption{Change in validation loss with ten times more data and with four hours of training instead of one, and
-the ratio of validation to training loss. }
-\label{tab:scalinglaw}
-\end{table}
-
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_snapshots_f100_buoyancy_step30_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}{width=0.95\columnwidth}
@@ -453,23 +433,6 @@ the ratio of validation to training loss. }
 \label{fig:snapshots}
 \end{figure}
 
-
-\begin{figure}[!tb]
-\centering
-\figureorpending{fig_solver_main_col.pdf}{width=\columnwidth}
-\caption{VRMSE at each rollout step for the six solver grids (dark for fine, light for coarse) and AViT
-(100\% data, four hours) on 10 rollouts per regime at $\mathrm{Pr}=1$. Panel titles name the coarsest grid that
-matches AViT and its time per forecast.}
-\label{fig:solvermain}
-\end{figure}
-
-\begin{figure}[!tb]
-\centering
-\figureorpending{fig_noise_main.pdf}{width=\columnwidth}
-\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian
-noise added to the input frames (100\% data, four hours, seed mean).}
-\label{fig:noisemain}
-\end{figure}
 
 \textbf{Onset and Developed Convection} (Table~\ref{tab:onsetsplit}). Onset is harder for every model, with errors
 4--7 times larger than in developed convection. Although onset windows make up only 27\% of all windows, they
@@ -549,6 +512,44 @@ capacity to fit the data, and since their loss still falls with more training, t
 TFNO's loss, in contrast, is high even on its own training windows, and its validation loss is only 1.06 times its
 training loss (1.13 with 10\% of the data). TFNO is therefore
 limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes. More details of this analysis can be found  in appendix~\ref{app:scaling}.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+& 10$\times$ more & 4\,h instead & Validation / & Limited \\
+Model & data & of 1\,h & training loss & by \\
+\midrule
+CNextU-Net & $-8$\% & $-53$\% & 1.21 & training \\
+TFNO & $-5$\% & $-23$\% & 1.06 & capacity \\
+AViT & $-12$\% & $-45$\% & 1.16 & training \\
+\bottomrule
+\end{tabular}
+\caption{Change in validation loss with ten times more data and with four hours of training instead of one, and
+the ratio of validation to training loss. }
+\label{tab:scalinglaw}
+\end{table}
+
+% Figs. 7-8 defined after Table 5, so Table 5 takes the top of the left column on its page (owner, 2026-12-11).
+\begin{figure}[!tb]
+\centering
+\figureorpending{fig_solver_main_col.pdf}{width=\columnwidth}
+\caption{VRMSE at each rollout step for the six solver grids (dark for fine, light for coarse) and AViT
+(100\% data, four hours) on 10 rollouts per regime at $\mathrm{Pr}=1$. Panel titles name the coarsest grid that
+matches AViT and its time per forecast.}
+\label{fig:solvermain}
+\end{figure}
+
+\begin{figure}[!tb]
+\centering
+\figureorpending{fig_noise_main.pdf}{width=\columnwidth}
+\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian
+noise added to the input frames (100\% data, four hours, seed mean).}
+\label{fig:noisemain}
+\end{figure}
+
+
 
 \subsection{A Numerical Solver and Noisy Inputs}
 \label{sec:robust}

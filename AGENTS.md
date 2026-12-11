@@ -1429,3 +1429,12 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   of AI Tools" its unnumbered subsections, the section holds all four parts. Their contents entries are now
   subsection-level, aligned with the numbered subsection titles (`\numberline{}`). 22 pages, clean build, main text
   ends on page 8.
+* 2026-12-11: `reports/final_acl.tex`, Appendix A "Data Details" removed (owner); the appendices are now A-H (The
+  Well's code A, recipe B, metrics C, further measurements D, solver E, what limits each model F, resources G, issues
+  H). Its only reference, in Encountered Issues, became a self-contained sentence: the files store an evenly spaced
+  placeholder for y, the values lie on Chebyshev-Gauss nodes, used for the spectrum and Nusselt number. The subset
+  sizes (29 / 294 GB) and how the nodes were identified are no longer in the report. README's pointer for AViT as
+  released corrected to Appendix A.2 (it said C). Committed with the owner's uncommitted edits (abstract and
+  Introduction wording; Section 4 back to "Limitations and Future Work" with its contents entries as before). With
+  the owner's longer abstract the main text now runs about 5 lines onto page 9 (end of the AI statement); 22 pages,
+  no undefined references. The slides' backup index still names the old appendix letters (App. B, C, E, F, G).

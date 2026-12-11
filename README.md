@@ -19,7 +19,7 @@ It is a graduate project for EECS 221, Machine Learning for Science (final submi
   4 h checkpoints, the two compute budgets.
 * **AViT corrected (D32):** The Well's 2-D AViT attends only along y (reported upstream, PolymathicAI/the_well
   issue #111). The report's AViT is `avit_fixed` (`tasks/train_avit_fixed.jsonl`: same recipe, attention along both
-  axes); The Well's AViT as released (the AViT rows of `tasks/train.jsonl`) is compared in the report's Appendix C.
+  axes); The Well's AViT as released (the AViT rows of `tasks/train.jsonl`) is compared in the report's Appendix A.2.
 * **Pipeline check:** The Well's released CNextU-Net and TFNO checkpoints, scored by our pipeline, reproduce the
   paper's test VRMSE (0.6688 and 0.6634 against 0.6699 and 0.6566).
 * **References:** persistence (the last input frame), the released CNextU-Net, and a numerical solver (Dedalus)

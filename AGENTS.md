@@ -1469,3 +1469,8 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   defined after Table 5, at the end of the "Limits of Each Model" paragraph, so the table is queued first. Page 7:
   Table 5 and Fig. 7 in the left column, Fig. 8 at the top of the right column. Page 6 is unchanged; main text ends on
   page 8; 22 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, the noise figure (Fig. 8, `fig:noisemain`) is now an `[H]` float defined right
+  after the "Robustness to Input Noise" paragraph (owner), so it sits between that paragraph and Section 3.4 (page 7,
+  right column). Committed with the owner's edits: the solver paragraph shortened (the Ra 1e8 time and break-even
+  sentence and the time-step remark now pointed to Appendix E), and `[!b]` for the solver figure. The main text ends
+  on page 8 and the References start at the bottom of its right column; 22 pages, clean build.

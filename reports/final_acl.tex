@@ -532,7 +532,7 @@ the ratio of validation to training loss. }
 \end{table}
 
 % Figs. 7-8 defined after Table 5, so Table 5 takes the top of the left column on its page (owner, 2026-12-11).
-\begin{figure}[!tb]
+\begin{figure}[!b]
 \centering
 \figureorpending{fig_solver_main_col.pdf}{width=\columnwidth}
 \caption{VRMSE at each rollout step for the six solver grids (dark for fine, light for coarse) and AViT
@@ -540,16 +540,6 @@ the ratio of validation to training loss. }
 matches AViT and its time per forecast.}
 \label{fig:solvermain}
 \end{figure}
-
-\begin{figure}[!tb]
-\centering
-\figureorpending{fig_noise_main.pdf}{width=\columnwidth}
-\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian
-noise added to the input frames (100\% data, four hours, seed mean).}
-\label{fig:noisemain}
-\end{figure}
-
-
 
 \subsection{A Numerical Solver and Noisy Inputs}
 \label{sec:robust}
@@ -559,11 +549,10 @@ equations to the same accuracy~\cite{mcgreivy2024weak}. We therefore restarted D
 data, from the models' last input frame on six grids from $512\times128$ down to $64\times16$, with 10 rollouts per
 regime. For each regime we report the coarsest grid that is as accurate as AViT at steps 1, 10 and 30. At
 $\mathrm{Ra}=10^6$ the $128\times32$ grid already matches AViT and is 99 times more accurate at step 30, at about three
-times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full $512\times128$ grid matches AViT, and only
-narrowly. It costs about 95 times as much per forecast as AViT and takes 3,000 times as long, so training AViT pays
-off after about 1,500 forecasts. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, and even the full grid is 1.2--1.8
-times less accurate at every step. Our solver's time step limits this comparison, however, so Appendix~\ref{app:solver}
-discusses it, together with the matches for CNextU-Net and TFNO.
+times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full $512\times128$ grid matches AViT and costs about 95 times as much per forecast as AViT. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, and even the full grid is 1.2--1.8
+times less accurate at every step. More details are shared in Appendix~\ref{app:solver}. 
+% Our solver's time step limits this comparison, however, so Appendix~\ref{app:solver}
+% discusses it, together with the matches for CNextU-Net and TFNO.
 
 
 \textbf{Robustness to Input Noise} (Fig.~\ref{fig:noisemain}). In practice, the input frames would come from
@@ -573,6 +562,15 @@ to 20\% of each field's standard deviation over the training set. CNextU-Net is 
 $\sigma=0.2$ its error grows by a factor of 1.47, compared with 1.62 for TFNO and 1.74 for AViT. AViT nevertheless
 remains the most accurate model up to $\sigma=0.10$ and is level with CNextU-Net at $\sigma=0.20$ (0.074 against
 0.072). Appendix~\ref{app:noise} adds the 10\% models and rollouts.
+
+% [H]: exactly here, below the noise paragraph and above Section 3.4 (owner, 2026-12-11)
+\begin{figure}[H]
+\centering
+\figureorpending{fig_noise_main.pdf}{width=\columnwidth}
+\caption{One-step test VRMSE in developed convection against the standard deviation $\sigma$ of Gaussian
+noise added to the input frames (100\% data, four hours, seed mean).}
+\label{fig:noisemain}
+\end{figure}
 
 \begin{table*}[t]
 \centering\footnotesize

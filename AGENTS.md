@@ -1481,3 +1481,14 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   three networks, the column "Best of the Three" became "Best Choice" and the caption says "model or solver".
   Findings (1) (the attention error, in row 1) and (3) (onset) are about the benchmark and the reporting, not model
   choice, so they have no row. The main text ends at the bottom of page 8; 22 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, Table 6 (`tab:choice`) simplified to one row per family plus the numerical solver
+  (owner), with columns Model, Advantage, and Evidence and Trade-off:
+  * AViT: most accurate and stable, even with little data or training time;
+  * CNextU-Net: most robust to noisy inputs;
+  * TFNO: fastest single forecast;
+  * numerical solver: most accurate in mild convection (Ra 1e6).
+  The "convolutional alternative" and "little data or time" rows were folded into the CNextU-Net and AViT rows. The
+  abstract findings not in the table are now in "Significant Findings": (1) The Well's two code errors, (4) training
+  time over data (up to 35% against 3-5%) and (3) onset (61-87% of each network's all-window mean; report the phases
+  separately). Also fixed a stray hyphen ("onward-.") in the onset paragraph. Main text ends at the bottom of page 8;
+  22 pages, clean build.

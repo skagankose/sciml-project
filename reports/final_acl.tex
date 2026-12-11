@@ -443,7 +443,7 @@ Splitting the windows reverses the ranking at both ends of Table~\ref{tab:onsets
 released CNextU-Net is last over all windows and during onset, yet first in developed convection. Persistence, in
 contrast, wins during onset, where copying the last frame of a nearly still fluid is almost exact, but is last in
 developed convection. Persistence wins only in the earliest frames, however (Fig.~\ref{fig:testwindow}). Aligned at
-each trajectory's onset frame, every model beats it from 17--24 frames before that frame onward-. 
+each trajectory's onset frame, every model beats it from 17--24 frames before that frame onward. 
 % (Appendix~\ref{app:onset} aligns the error at each trajectory's onset). 
 The exact position of the cut matters much less than making the split at all (Table~\ref{tab:onsetsplit}). Placing
 the onset frame where
@@ -574,44 +574,42 @@ noise added to the input frames (100\% data, four hours, seed mean).}
 
 \begin{table*}[t]
 \centering\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-If the Priority is & Best Choice & Trade-off and Evidence \\
+Model & Advantage & Evidence and Trade-off \\
 \midrule
-Accurate and stable forecasts & AViT & It has the lowest one-step error at both data fractions (0.0447 and 0.0425,
-11--13\% below CNextU-Net), and 92--96\% of its rollouts stay below VRMSE 1 (Table~\ref{tab:rollout}). This holds
-only once The Well's attention error is corrected% (App.~\ref{app:avit})
-. \\ \addlinespace[3pt]
-A convolutional alternative & CNextU-Net & It is second in accuracy (0.0489--0.0505, with 88--89\% of rollouts
-below VRMSE 1), but it is the slowest to run and needs the most training memory (61\,GB, against 49\,GB for TFNO and
+AViT & Most accurate and most stable, even with little data or training time & It has the lowest one-step error at
+both data fractions (0.0447 and 0.0425, 11--13\% below CNextU-Net), and 92--96\% of its rollouts stay below VRMSE 1
+(Table~\ref{tab:rollout}). Trained on 10\% of the data, it outperforms the other models trained on 100\% (0.0447
+against 0.0489 and 0.107), and it already leads after one hour. \\ \addlinespace[3pt]
+CNextU-Net & Most robust to noisy inputs & Its error grows by a factor of 1.47 at $\sigma=0.2$, compared with 1.62
+for TFNO and 1.68--1.74 for AViT, although AViT remains about as accurate in absolute terms. It is second in accuracy
+(0.0489--0.0505) but the slowest to run and needs the most training memory (61\,GB, against 49\,GB for TFNO and
 9\,GB for AViT). \\ \addlinespace[3pt]
-Little data or time & AViT & Trained on 10\% of the data, it outperforms the other models trained on 100\% (0.0447
-against 0.0489 and 0.107), and it already leads after one hour. For every model, four hours of training instead of
-one helps far more than ten times more data (up to 35\% against 3--5\%). \\ \addlinespace[3pt]
-Noisy inputs% (Sec.~\ref{sec:robust})
- & CNextU-Net & Its error grows by a factor of 1.47 at $\sigma=0.2$, compared with 1.62 for TFNO and
-1.68--1.74 for AViT. AViT remains about as accurate in absolute terms. \\ \addlinespace[3pt]
-Fastest single forecast% (App.~\ref{app:cost})
- & TFNO & A 30-step forecast takes 133--135\,ms, compared with 167--170\,ms for AViT and 248\,ms for
-CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\ \addlinespace[3pt]
-Mild convection ($\mathrm{Ra}=10^6$) & Numerical solver & A coarse $128\times32$ grid matches AViT and is 99 times
-more accurate after 30 steps, at about three times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full grid
-matches AViT, at about 95 times its cost per forecast. \\
+TFNO & Fastest single forecast & A 30-step forecast takes 133--135\,ms, compared with 167--170\,ms for AViT and
+248\,ms for CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\ \addlinespace[3pt]
+Numerical solver & Most accurate in mild convection ($\mathrm{Ra}=10^6$) & A coarse $128\times32$ grid matches AViT
+and is 99 times more accurate after 30 steps, at about three times AViT's cost per forecast. At $\mathrm{Ra}=10^8$
+only the full grid matches AViT, at about 95 times its cost per forecast. \\
 \bottomrule
 \end{tabularx}
-\caption{Which model or solver to use under which constraint, after four hours of training unless the row states
-otherwise.
-The recommendations hold for the configurations and budgets studied here.}
+\caption{The advantage of each model family and of the numerical solver, after four hours of training unless the
+row states otherwise. The recommendations hold for the configurations and budgets studied here.}
 \label{tab:choice}
 \end{table*}
 
 \subsection{Findings and Conclusion}
 \label{sec:measures}
 
-\textbf{Significant Findings} (Table~\ref{tab:choice}). Table~\ref{tab:choice} summarises the results of
-Sections~\ref{sec:pipeline}--\ref{sec:robust} by use case. AViT is the strongest model overall and leads at both
-budgets and both data fractions. The other two families are preferable only for specific needs, namely CNextU-Net
-for noisy inputs and TFNO for the fastest single forecast.
+\textbf{Significant Findings} (Table~\ref{tab:choice}). Table~\ref{tab:choice} gives the advantage of each family
+and of the solver. AViT is the strongest model overall, while CNextU-Net and TFNO are preferable only for
+noisy inputs and for the fastest single forecast. Three findings go beyond the choice of model. First, The
+Well's code contains two errors (Section~\ref{sec:pipeline}). Its released TFNO was trained without its Fourier
+layers, and its 2-D AViT attends along only one axis, which made AViT the least stable model until corrected.
+Second, four hours of training instead of one reduce the error by up to 35\%, whereas ten times more data reduce it
+by only 3--5\% (Section~\ref{sec:results}). Third, errors during the onset of convection make up 61--87\% of each
+network's mean over all windows and can reverse rankings, so onset and developed convection must be reported
+separately.
 % A low pointwise error does not by itself guarantee the right physics: CNextU-Net is second in VRMSE but last in heat transport.
 
 \textbf{What Did Not Work.} Sections~\ref{sec:results} and~\ref{sec:robust} already report three negative results.

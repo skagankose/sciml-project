@@ -1298,3 +1298,6 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     from frame 20) and 0.04 in the fraction below VRMSE 1 (`outputs/findings/fraction_comparison.csv`).
   * Footnote with the repository link on the Introduction's first sentence. Check-in response tightened.
   * Main text still ends on page 8 (References from page 9); 22 pages, no overfull boxes or undefined references.
+* 2026-12-11: `reports/final_acl.tex`, References back in two columns as in the ACL template (owner): the `\onecolumn`
+  before the bibliography removed, so they follow the AI statement at the bottom of page 8 and fill page 9; the
+  appendix still switches to one column on a new page. 22 pages, clean build.

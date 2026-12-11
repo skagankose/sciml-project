@@ -105,33 +105,30 @@
 \twocolumn % back to two columns; no title block here, since the cover carries the title and author
 
 \begin{abstract}
-Once trained, neural networks forecast fluid flows in a fraction of a second, but scientific training data are costly
-and GPU time is limited, while benchmarks compare architectures at a single large budget. We compare three families,
+Neural networks enable rapid fluid-flow forecasting after training, but obtaining simulation data and GPU resources is costly, and benchmarks usually consider only one large training budget. We compare three families,
 CNextU-Net, TFNO and AViT, forecasting Rayleigh--B\'enard convection with 10\% or 100\% of the training trajectories
-and one or four hours on one GPU. (1) The Well's code has two errors: its released TFNO was trained without its
-Fourier layers yet still reproduces its published score, and its 2-D AViT attends along only one axis, which makes it
-the least stable model; corrected, it becomes the most stable. (2) The corrected AViT is the most accurate and stable
+and one or four hours on one GPU. We found that (1) The Well's code has two errors. Its released TFNO was trained without its
+Fourier layers and its 2-D AViT attends along only one axis, which makes it
+the least stable model. (2) The corrected AViT, on the other hand, is the most accurate and stable
 model at both budgets and data fractions; trained on 10\% of the data, it beats the other two trained on all of it.
 (3) Four hours of training instead of one reduce the error by up to 35\%, ten times more data by only 3--5\%. (4)
 Errors during convection onset dominate all-window means and reverse rankings, so onset and developed convection are
 reported separately. (5) At $\mathrm{Ra}=10^6$ a numerical solver on a coarse grid is as accurate as the best network
 for about three times its cost per forecast, but at $10^8$ only the full grid matches AViT, at 3,000 times its cost.
-(6) The other two families have their uses: CNextU-Net is the most robust to noisy inputs and TFNO the fastest for a
-single forecast.
+(6) The other two families offer distinct advantages: CNextU-Net is the most robust to input noise, while TFNO is the fastest for single-step prediction.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
 The study asks which of three neural-network families (Table~\ref{tab:models}) forecasts
-Rayleigh--B\'enard convection most usefully when training data and compute are limited.\footnote{Code, frozen
-task manifests and instructions to reproduce every result: \url{https://github.com/skagankose/sciml-project}.} Each
+Rayleigh--B\'enard convection most usefully when training data and compute are limited.\footnote{Repository to reproduce results is share here: \url{https://github.com/skagankose/sciml-project}.} Each
 model learns the same
-forecasting task: from four consecutive frames of buoyancy, pressure and both velocity components it predicts the
+forecasting task. From four consecutive frames of buoyancy, pressure and both velocity components, each model predicts the
 next frame, and longer forecasts come from feeding its predictions back in (autoregressive rollout); each trajectory
 gives 196 one-step windows.
 
-\textbf{Why It Matters.} A numerical solver must resolve the flow's finest scales at every time step, while a trained
+A numerical solver must resolve the flow's finest scales at every time step, while a trained
 network forecasts 30 steps in under a quarter of a second on one GPU, which makes it attractive wherever many
 forecasts are needed, as in design studies, ensembles or control. In science, however, the training data come from
 expensive simulations or experiments, and GPU time is limited. Benchmarks such as The Well~\cite{ohana2024well}
@@ -151,7 +148,7 @@ $\mathrm{Ra}$, the strength of the buoyancy forcing relative to viscous and ther
 \emph{Prandtl number} $\mathrm{Pr}$, how fast momentum diffuses relative to heat (equations in
 Appendix~\ref{app:rb_regimes}). A larger Rayleigh number means stronger, more turbulent convection with finer plumes
 and thinner boundary layers. Started from a fluid at rest, convection first has to grow out of the nearly still state
-(\emph{onset}) and then settles into steady, \emph{developed} convection.
+which we named as \emph{onset} phase and then settles into steady, \emph{developed} convection.
 
 \begin{figure*}[tp]
 \centering
@@ -196,19 +193,21 @@ AViT & Axial-attention ViT & 18.57M \\
 \bottomrule
 \end{tabular*}
 \caption{The three model families compared in this study: CNextU-Net~\cite{liu2022convnext},
-TFNO~\cite{li2021fno,kossaifi2024tfno} and AViT~\cite{mccabe2024mpp}, each in The Well's published configuration:
-TFNO with the corrected forward pass, AViT with its 2-D attention corrected and its width raised from 384 to 432 to
-match the parameter counts.}
+TFNO~\cite{li2021fno,kossaifi2024tfno} and AViT~\cite{mccabe2024mpp}, each in The Well's configuration with fixes.
+% TFNO with the corrected forward pass, AViT with its 2-D attention corrected and its width raised from 384 to 432 to
+% match the parameter counts.
+}
 \label{tab:models}
 \end{table}
 
 \textbf{Training.} Every model was trained with same configuration that is AdamW on the one-step MSE of the normalised fields, batch
 64 as in The Well, fp32 (TFNO's Fourier layers fail in bf16), on one A100. The learning rate warms up to $10^{-3}$,
-chosen for all three models by an equal-budget search (Appendix~\ref{app:recipe}), and decays to zero along a cosine over four hours. The budgets
-count only \emph{active GPU training time}, the time the GPU spends on training steps only. 
+chosen for all three models by an equal-budget search (Appendix~\ref{app:recipe}), and decays to zero along a cosine over four hours. 
+% The budgets
+% count only \emph{active GPU training time}, the time the GPU spends on training steps only. 
 % Every run of a model therefore takes the same number of optimizer steps at either data fraction (about 12,100 for CNextU-Net, 26,300 for TFNO and 73,200 for AViT in four hours), and the GPU time a job held is reported as a cost (Appendix~\ref{app:cost}). 
 The core study consisted of 12 runs: three models, two data fractions (10\% and 100\%) and two seeds (initial weights and data order). Each run was evaluated after one and four hours; the one-hour
-result is the same run's checkpoint (details in
+result is the same run's checkpoint (detailed training recipe can be found in
 Appendix~\ref{app:recipe}).
 
 \textbf{Reference and Baseline.} The three families were trained from scratch with one recipe on the same data and
@@ -216,8 +215,8 @@ budgets, and compared on accuracy and on cost to train and to use. Two reference
 predicts that the next frame equals the last input frame; it costs nothing, so a model is worth its training cost only
 where it beats persistence. (b) The
 Well's released \emph{CNextU-Net}, trained on all the data for 12 hours on an H100, shows what the architecture reaches
-with a longer schedule. Additionally, a numerical solver, restarted from the networks' last input frame on the full and coarser
-grids, shows at what cost a classical method matches them (Appendix~\ref{app:solver}).
+with a longer schedule. Additionally, a numerical solver, started from the networks' last input frame on the full and coarser
+grids, shows at what cost a classical method matches them (setup details for the numerical solver are shared in Appendix~\ref{app:solver}).
 
 
 \textbf{Evaluation and VRMSE.} For one predicted frame and one field $f$, The Well's metric code computes following.
@@ -669,8 +668,7 @@ upstream source code, and helped draft and edit this report and the slides. Ever
 request and result was chosen or approved by the author, and every number in the report was checked against the
 outputs of the runs.
 
-% References in one column, like the appendix (owner, 2026-12-08); \onecolumn starts them on a new page.
-\onecolumn
+% References in two columns, as in the ACL template (owner, 2026-12-11); the appendix switches to one column.
 \phantomsection
 \addcontentsline{toc}{section}{References}
 % List every entry of final_acl.bib, including works consulted but not cited in the text (owner, 2026-12-08).

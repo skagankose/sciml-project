@@ -346,7 +346,7 @@ for our four-hour models trained on 100\% of the data.}
 
 \begin{figure*}[b]
 \centering
-\figureorpending{fig_data_scaling.pdf}{width=\textwidth}
+\figureorpending{fig_data_scaling.pdf}{width=0.97\textwidth}
 \caption{Test VRMSE against the fraction of training data after one and four hours of training (seed mean
 and range over seeds).}
 \label{fig:scaling}
@@ -429,9 +429,7 @@ fractions.}
 \begin{figure}[!tb]
 \centering
 \figureorpending{fig_snapshots_f100_buoyancy_step30_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}{width=0.95\columnwidth}
-\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for the
-true flow and our four-hour models trained on 100\% of the data. AViT keeps the plumes in place, CNextU-Net shifts
-some of them, and TFNO blurs them.}
+\caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) trained on 100\% of the data.}
 \label{fig:snapshots}
 \end{figure}
 
@@ -518,41 +516,39 @@ Additionaly, Fig.~\ref{fig:avitmain} shows the same rollout for The Well's AViT 
 \textbf{Heat Transport.} The Nusselt number measures the heat carried across the layer relative to pure conduction
 and is the main physical quantity of interest in Rayleigh--B\'enard convection. We averaged it over each 30-step
 rollout from developed flow and compared it with the true value. The median error is 5--7\% for AViT, 20--21\% for
-TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (last column of
-Table~\ref{tab:rollout}). AViT stays within 6\% of the truth up to $\mathrm{Ra}=10^9$ but carries 16--20\% too
-little heat at $10^{10}$ (Appendix~\ref{app:nusselt} gives every model per Rayleigh number). A low pointwise error does not guarantee
+TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (Table~\ref{tab:rollout}). AViT stays within 6\% of the truth up to $\mathrm{Ra}=10^9$ but carries 16--20\% too
+little heat at $10^{10}$ (Appendix~\ref{app:nusselt}). A low pointwise error does not guarantee
 the right physics, since CNextU-Net is second of our models in VRMSE but last in heat transport.
 
-\textbf{What Limits Each Model} (Table~\ref{tab:scalinglaw}). To find out whether data, training time or the
+\textbf{Limits of Each Model} (Table~\ref{tab:scalinglaw}). To find out whether data, training time or the
 architecture limits each model, we changed one factor at a time and compared validation losses. Ten times more data
 with the same training time lowers the validation loss by only 5--12\%, whereas four hours of training instead of one
 lowers it by 23--53\%. CNextU-Net and AViT fit the windows they have seen clearly better than new ones, with a
-validation loss 1.16--1.47 times their training loss. They therefore have the capacity to fit the data, and since
-their loss still falls with more training, they are limited by training time. TFNO's loss, in contrast, is high even
-on its own training windows, and its validation loss is only 1.06--1.13 times its training loss. TFNO is therefore
-limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes.
-Appendix~\ref{app:scaling} plots the losses of every run.
+validation loss 1.16--1.21 times their training loss (1.45--1.47 with 10\% of the data). They therefore have the
+capacity to fit the data, and since their loss still falls with more training, they are limited by training time.
+TFNO's loss, in contrast, is high even on its own training windows, and its validation loss is only 1.06 times its
+training loss (1.13 with 10\% of the data). TFNO is therefore
+limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes. More details of this analysis can be found  in appendix~\ref{app:scaling}.
 
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lcccl@{}}
 \toprule
-& 10$\times$ data & 4\,h vs 1\,h & Val.\ / train & \\
-Model & (4\,h) & 10\%/100\% & 10\%/100\% & Limit \\
+& 10$\times$ more & 4\,h instead & Validation / & Limited \\
+Model & data & of 1\,h & training loss & by \\
 \midrule
-CNextU-Net & $-8$\% & $-50$/$-53$\% & 1.47/1.21 & time \\
-TFNO & $-5$\% & $-27$/$-23$\%$^{\dagger}$ & 1.13/1.06 & capacity \\
-AViT & $-12$\% & $-33$/$-45$\%$^{\dagger}$ & 1.45/1.16 & time \\
+CNextU-Net & $-8$\% & $-53$\% & 1.21 & training \\
+TFNO & $-5$\% & $-23$\% & 1.06 & capacity \\
+AViT & $-12$\% & $-45$\% & 1.16 & training \\
 \bottomrule
 \end{tabular}
-\caption{Change in validation loss with ten times more data and with four hours of training instead of
-one, and the ratio of validation to training loss after four hours. $^{\dagger}$Partly from a four-hour run's one-hour
-checkpoint.}
+\caption{Change in validation loss with ten times more data and with four hours of training instead of one, and
+the ratio of validation to training loss (100\% data, four hours). The one-hour losses of TFNO and AViT are
+checkpoints of their four-hour runs.}
 \label{tab:scalinglaw}
 \end{table}
 
-% Snapshot figure (one column since 2026-12-08), defined here so it lands next to "What the Predictions Look Like".
 
 
 \subsection{A Numerical Solver and Noisy Inputs}

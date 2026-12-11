@@ -1452,3 +1452,10 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   slides use this figure (thumbnail and heat-transport backup) but were not rebuilt (owner: slides stay as presented).
   Committed with the owner's uncommitted report edits (section titles "Findings and Conclusion", "Discussion and
   Future Directions"). 22 pages; the main text still runs about 5 lines onto page 9.
+* 2026-12-11: `reports/final_acl.tex`, Table 5 (`tab:scalinglaw`, what limits each model) simplified (owner): one number
+  per cell at 100% data, without the 10%/100% pairs and the dagger. Columns: 10x more data (-8 / -5 / -12%), 4 h instead
+  of 1 h (-53 / -23 / -45%), validation / training loss (1.21 / 1.06 / 1.16), limited by (training / capacity /
+  training). The caption names 100% data and four hours and says TFNO's and AViT's one-hour losses are checkpoints of
+  their four-hour runs. The "Limits of Each Model" paragraph quotes the table's ratios, 1.16-1.21 and 1.06, with the
+  10% values in parentheses (1.45-1.47 and 1.13). Its 5-12% and 23-53% ranges still hold. Committed with the owner's
+  uncommitted edits (snapshot caption, section title, figure width). 22 pages; the main text ends on page 8 again.

@@ -1301,3 +1301,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
 * 2026-12-11: `reports/final_acl.tex`, References back in two columns as in the ACL template (owner): the `\onecolumn`
   before the bibliography removed, so they follow the AI statement at the bottom of page 8 and fill page 9; the
   appendix still switches to one column on a new page. 22 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, every appendix mention in the main text now says what the appendix holds (owner),
+  e.g. "(Appendix B.1 names the commits that introduced and fixed it)", "(Appendix F gives its setup, grids and cost)",
+  "(Appendix G varies data and training time one at a time)"; the check-in response's pointers too. The bare
+  "(Appendix B.2)." after the snapshot paragraph became a sentence pointing to Fig. 2. To keep the main text within 8
+  pages: Section 2's opening sentence removed, the Section 3.2 and one-step intros condensed, the Future Work opening
+  shortened; a missing full stop in Rollouts fixed. 22 pages, References from page 9, clean build.

@@ -145,8 +145,8 @@ two-dimensional form: buoyancy $b$
 (the temperature variable), velocity $(u, w)$ and pressure $p$ in a $4\times1$ box, periodic in $x$, between a hot
 bottom wall ($b=1$) and a cold top wall ($b=0$). Two dimensionless numbers set a regime: the \emph{Rayleigh number}
 $\mathrm{Ra}$, the strength of the buoyancy forcing relative to viscous and thermal damping, and the
-\emph{Prandtl number} $\mathrm{Pr}$, how fast momentum diffuses relative to heat (equations in
-Appendix~\ref{app:rb_regimes}). A larger Rayleigh number means stronger, more turbulent convection with finer plumes
+\emph{Prandtl number} $\mathrm{Pr}$, how fast momentum diffuses relative to heat (Appendix~\ref{app:rb_regimes}
+gives their definitions). A larger Rayleigh number means stronger, more turbulent convection with finer plumes
 and thinner boundary layers. Started from a fluid at rest, convection first has to grow out of the nearly still state
 which we named as \emph{onset} phase and then settles into steady, \emph{developed} convection.
 
@@ -163,8 +163,6 @@ plumes sink from the top.}
 \section{Data and Methodology}
 \label{sec:setup}
 
-This section describes the data and how the comparison is set up along with the models and their shared training, evaluations recipes.
-
 \textbf{Data.} We used \emph{rayleigh\_benard} from The Well~\cite{ohana2024well,wellrb}. It includes 1,750 trajectories, 50 in each
 of 35 regimes (five Rayleigh numbers from $10^6$ to $10^{10}$ $\times$ seven Prandtl numbers from 0.1 to 10), 367\,GB
 in all. Each trajectory starts from rest with a slightly perturbed buoyancy profile and
@@ -176,10 +174,11 @@ seed) and 100\% of it, and were evaluated on the full test split.
 \textbf{Models.} The Well's own implementations (Table~\ref{tab:models}), trained from random initialisation, with matched parameter
 counts and GELU activations. Two errors in The Well's code matter here. The paper-era code
 skipped TFNO's Fourier layers, an error fixed upstream; our TFNO uses the fixed code
-(Appendix~\ref{app:tfno}). In two dimensions The Well's AViT mixes its patches only along $y$, never along $x$, so each
+(Appendix~\ref{app:tfno} names the commits that introduced and fixed it). In two dimensions The Well's AViT mixes its patches only along $y$, never along $x$, so each
 vertical 16-pixel strip is predicted from itself; we found this during the study, reported it
 (\href{https://github.com/PolymathicAI/the_well/issues/111}{issue~\#111}), and ran the second attention pass along $x$,
-which changes no parameter. AViT in this report is this corrected model (and analysis of Well's AViT as released is presented in Appendix~\ref{app:avit}).
+which changes no parameter. AViT in this report is this corrected model; Appendix~\ref{app:avit} compares it with The Well's AViT as released,
+trained with the same recipe.
 
 \begin{table}[tp]
 \centering\footnotesize
@@ -202,13 +201,13 @@ TFNO~\cite{li2021fno,kossaifi2024tfno} and AViT~\cite{mccabe2024mpp}, each in Th
 
 \textbf{Training.} Every model was trained with same configuration that is AdamW on the one-step MSE of the normalised fields, batch
 64 as in The Well, fp32 (TFNO's Fourier layers fail in bf16), on one A100. The learning rate warms up to $10^{-3}$,
-chosen for all three models by an equal-budget search (Appendix~\ref{app:recipe}), and decays to zero along a cosine over four hours. 
+chosen for all three models by an equal-budget search (20-minute runs at three rates; Appendix~\ref{app:recipe}), and decays to zero along a cosine over four hours. 
 % The budgets
 % count only \emph{active GPU training time}, the time the GPU spends on training steps only. 
 % Every run of a model therefore takes the same number of optimizer steps at either data fraction (about 12,100 for CNextU-Net, 26,300 for TFNO and 73,200 for AViT in four hours), and the GPU time a job held is reported as a cost (Appendix~\ref{app:cost}). 
 The core study consisted of 12 runs: three models, two data fractions (10\% and 100\%) and two seeds (initial weights and data order). Each run was evaluated after one and four hours; the one-hour
-result is the same run's checkpoint (detailed training recipe can be found in
-Appendix~\ref{app:recipe}).
+result is the same run's checkpoint (Appendix~\ref{app:recipe} compares the
+full recipe with The Well's and shows the training curves).
 
 \textbf{Reference and Baseline.} The three families were trained from scratch with one recipe on the same data and
 budgets, and compared on accuracy and on cost to train and to use. Two references appear in every result. (a) \emph{Persistence}
@@ -216,7 +215,7 @@ predicts that the next frame equals the last input frame; it costs nothing, so a
 where it beats persistence. (b) The
 Well's released \emph{CNextU-Net}, trained on all the data for 12 hours on an H100, shows what the architecture reaches
 with a longer schedule. Additionally, a numerical solver, started from the networks' last input frame on the full and coarser
-grids, shows at what cost a classical method matches them (setup details for the numerical solver are shared in Appendix~\ref{app:solver}).
+grids, shows at what cost a classical method matches them (Appendix~\ref{app:solver} gives its setup, grids and cost).
 
 
 \textbf{Evaluation and VRMSE.} For one predicted frame and one field $f$, The Well's metric code computes following.
@@ -233,7 +232,7 @@ pressure $p$, velocities $u$, $w$) and over windows.
 The main metric in this study is VRMSE on the fields as stored (that we named as \emph{physical-field VRMSE}). The paper
 first rescales each field by its training standard deviation (\emph{paper-protocol VRMSE}); during onset this makes
 $\varepsilon$ negligible and the scores much larger, so we use the paper-protocol VRMSE only where we compare with the
-paper (Appendix~\ref{app:metrics}). Rollouts are also evaluated using their \emph{failure horizon}, 
+paper (Appendix~\ref{app:metrics} scores the released CNextU-Net both ways). Rollouts are also evaluated using their \emph{failure horizon}, 
 defined as the first step at which VRMSE exceeds 1, 2, or 5. 
 We report the proportion of rollouts that remain below each 
 threshold through step 30, since mean error alone may obscure 
@@ -279,9 +278,9 @@ quantity rather than a pixel-wise error; and (i) the \emph{cost to train and to 
 \label{sec:pipeline}
 
 \textbf{The Well's Released TFNO.} Run through our pipeline, The Well's released checkpoints reproduce their published
-test scores (Appendix~\ref{app:upstream}), but the released TFNO does so only with the forward pass it was trained
+test scores (pipeline check in Appendix~\ref{app:upstream}), but the released TFNO does so only with the forward pass it was trained
 with, which skipped its Fourier layers. It is effectively a per-pixel network that cannot move structures across the
-grid, so its error tracks persistence (Appendix~\ref{app:tfno}): a matching benchmark score hid a model that does not
+grid, so its error tracks persistence (Appendix~\ref{app:tfno} compares it with our TFNO and persistence): a matching benchmark score hid a model that does not
 work as designed. The error was fixed upstream, and our TFNO uses the fixed code.
 
 \begin{figure}[b]
@@ -297,7 +296,7 @@ Well's AViT as released and the corrected AViT, both trained with our recipe on 
 whose second attention pass runs along the wrong axis (Section~\ref{sec:setup}), predicts each 16-pixel strip on its
 own, and its rollouts break into vertical strips. The one-line fix turns it from the least into the most stable model
 (100\% data, four hours): the developed-convection error falls from 0.064 to 0.043, the error after 30 steps from frame
-80 from 0.83 to 0.34, and the share of rollouts that stay below VRMSE 1 from 61\% to 96\% (Appendix~\ref{app:avit}).
+80 from 0.83 to 0.34, and the share of rollouts that stay below VRMSE 1 from 61\% to 96\% (Appendix~\ref{app:avit} gives the comparison at both data fractions and budgets).
 
 % Table 3 is defined here, not after Section 3.1, so it lands on the page after Table 2 / Fig. 2 (owner, 2026-12-06).
 \begin{table*}[b]
@@ -336,15 +335,9 @@ Appendix~\ref{app:solver}.}
 \subsection{Accuracy Under Limited Resources}
 \label{sec:results}
 
-In this subsection, we compare the accuracy of the model families
-under different resource constraints: two training data fractions
-(10\% and 100\%) and two training budgets (one and four hours).
-We begin with single-step forecasting accuracy and examine the
-benefits of increasing the amount of training data. We then assess
-how well the models maintain their accuracy over 30-step rollouts
-and conclude with a visual comparison of the predicted flow fields.
-Details of the training process and convergence behavior are provided
-in the Appendix (Fig.~\ref{fig:curves}).
+We compare the families at two data fractions (10\% and 100\%) and two training budgets (one and four hours): one
+step ahead, then the gain from more data, then over 30-step rollouts, and visually. The training curves of every run
+are in Appendix~\ref{app:recipe} (Fig.~\ref{fig:curves}).
 
 \begin{figure}[t]
 \centering
@@ -367,24 +360,18 @@ four hours (filled, solid), seed mean with the seed range. (a) One step, develop
 \label{fig:scaling}
 \end{figure*}
 
-\textbf{One-step Test Error.} We first evaluate single-step forecasting accuracy, where each model
-predicts the next frame given four ground-truth frames,
-across all 196 windows of each of the 175 test trajectories.
-Table~\ref{tab:test} reports the error,
-while Fig.~\ref{fig:testwindow} illustrates how the prediction error
-of models trained on 100\% of the data varies along the trajectories.
-Given the distinct flow dynamics during the onset and developed
-convection phases (Section~\ref{sec:setup}), we analyze prediction
-accuracy separately.
+\textbf{One-step Test Error.} Each model predicts the next frame from four true frames, on all 196 windows of each
+of the 175 test trajectories (Table~\ref{tab:test}); Fig.~\ref{fig:testwindow} shows how the error of the 100\% models
+varies along the trajectories, and onset and developed convection are scored separately (Section~\ref{sec:setup}).
 
 After four hours AViT is the most accurate model in every column and at both data fractions. In developed convection
 its error is 0.043 with 100\% of the data, against 0.049 for CNextU-Net and about
 0.11 for TFNO; even with 10\% of the data (0.045) it is more accurate than the other two with all of it. AViT's
 lead narrows in strongly turbulent flow: from $\mathrm{Ra}=10^6$ to $10^{10}$ every model's developed error grows five-
-to thirteenfold, and AViT's lead over CNextU-Net shrinks from 1.6 times to 5--7\% (Appendix~\ref{app:rayleigh}).
+to thirteenfold, and AViT's lead over CNextU-Net shrinks from 1.6 times to 5--7\% (Appendix~\ref{app:rayleigh} shows the error per Rayleigh number).
 TFNO's larger error is likely architectural: its Fourier layers keep only the coarsest modes
 ($|k_x|\le12.6$), while most of the one-step change is finer, so its forecasts are too smooth
-(Appendices~\ref{app:spectrum} and~\ref{app:scaling}).
+(energy spectra in Appendix~\ref{app:spectrum}; training and validation loss in Appendix~\ref{app:scaling}).
 Training time matters more than data. Ten times more data lowers the developed-convection error by only
 3--5\%, whereas four hours of training instead of one lowers it by up to 35\% (discussed below).
 
@@ -460,7 +447,7 @@ some of them, and TFNO blurs them and builds a spurious warm layer along the bot
 \caption{The numerical solver against AViT (100\% data, four hours, seed mean) on the same 10 rollouts per regime at
 $\mathrm{Pr}=1$: VRMSE at each rollout step for the six solver grids (dark: fine; light: coarse), AViT, the released
 CNextU-Net and persistence; titles name the coarsest grid that matches AViT and its seconds per forecast. At
-$\mathrm{Ra}=10^{10}$ no grid matches (Appendix~\ref{app:solver}).}
+$\mathrm{Ra}=10^{10}$ no grid matches (shown, with the solver's time-step limit, in Appendix~\ref{app:solver}).}
 \label{fig:solvermain}
 \end{figure}
 
@@ -476,11 +463,11 @@ and rollouts, in Appendix~\ref{app:noise}.}
 \textbf{Onset and Developed Convection} (Table~\ref{tab:onsetsplit}). Onset is harder for every model: there the errors
 are 4--7 times larger than in developed convection. Onset windows are only 27\% of the windows, but they give 61--87\%
 of each network's mean over all windows (96\% of the released CNextU-Net's under the paper protocol, so the
-paper's published values mostly measure onset too; Appendix~\ref{app:metrics}). Splitting the windows reverses
+paper's published values mostly measure onset too; Appendix~\ref{app:metrics} compares the two VRMSE variants). Splitting the windows reverses
 the ranking at both ends. The released CNextU-Net is last over all windows and during onset, yet first in developed
 convection; persistence wins during onset, where copying the last frame of a nearly still fluid is almost exact, and is
 last in developed convection. Persistence wins only the earliest frames: every model beats it from 17--24 frames
-before its trajectory's onset frame (Appendix~\ref{app:onset}). Where the cut is drawn matters much less than drawing
+before its trajectory's onset frame (Appendix~\ref{app:onset} aligns the error at each trajectory's onset). Where the cut is drawn matters much less than drawing
 it: placing the onset frame where the kinetic energy reaches 25\% or 50\% of its developed level instead of 10\%, or at
 frame 50 for every trajectory, moves the developed-convection errors by at most 5\% and changes no ranking. We therefore
 rank the models by developed convection and report onset separately.
@@ -492,7 +479,7 @@ rank the models by developed convection and report onset separately.
 the developed-convection error by 4.9\% for AViT, 3.1\% for CNextU-Net and 2.8\% for TFNO, and leaves the ranking
 unchanged. In this study's settings, training time matters more. From one to four hours the developed error falls by 35\% for CNextU-Net at both
 fractions, by 28\% (10\%) and 35\% (100\%) for AViT, and by 8\% and 15\% for TFNO. None of the three therefore appears
-limited by data in developed convection at these budgets (Appendix~\ref{app:scaling}). Over 30-step rollouts from
+limited by data in developed convection at these budgets (Appendix~\ref{app:scaling} varies data and training time one at a time). Over 30-step rollouts from
 developed flow more data helps a little ($-6$\% for AViT, $-3.5$\% for TFNO, $-1.7$\% for CNextU-Net;
 Fig.~\ref{fig:scaling}c), and it does not close the gap to the released CNextU-Net in developed convection (our
 CNextU-Net 1.32 to 1.28 times its error).
@@ -500,7 +487,7 @@ CNextU-Net 1.32 to 1.28 times its error).
 \textbf{Rollouts} (Table~\ref{tab:rollout}, Fig.~\ref{fig:rollouts}). The models were trained to predict one step
 ahead from true frames. In a rollout they instead receive their own, slightly wrong, outputs
 %~\cite{brandstetter2022mp},
-so errors can grow from step to step
+so errors can grow from step to step.
 %~\cite{mccabe2023stability}, 
 %and the model that is best one step ahead need not be the most stable. 
 %Below, ranges are over the two data fractions.
@@ -525,16 +512,17 @@ AViT follows the true plumes most closely, including their
 positions; CNextU-Net follows them, though not their exact positions. TFNO blurs them and builds a spurious warm layer
 along the bottom wall. 
 % The Well's AViT as released breaks instead into vertical strips 16 pixels wide
-(Appendix~\ref{app:avit}).
+The same rollout by The Well's AViT as released is in Fig.~\ref{fig:avitmain} (Appendix~\ref{app:avit} explains its
+vertical strips).
 
 \textbf{Heat Transport.} The Nusselt number, the heat carried across the layer relative to conduction, is the
 physical quantity of interest in Rayleigh--B\'enard convection. Averaged over each 30-step rollout from developed flow
 and compared with the truth, AViT's median error is 5--7\%, TFNO's 20--21\% and CNextU-Net's 49\%, and the released
-CNextU-Net carries about twice the true heat (Appendix~\ref{app:nusselt}). A low pointwise error does not guarantee
+CNextU-Net carries about twice the true heat (Appendix~\ref{app:nusselt} gives the error per Rayleigh number). A low pointwise error does not guarantee
 the right physics: CNextU-Net is second in VRMSE but last in heat transport.
 
 \textbf{What Limits Each Model.} To see whether data, training time or the architecture
-caps each model, we changed one factor at a time (Appendix~\ref{app:scaling}). Ten times more data at the same training
+caps each model, we changed one factor at a time (Appendix~\ref{app:scaling} lists each change and its effect). Ten times more data at the same training
 lowers the validation loss by only 5--12\%, while four hours of training instead of one lowers it by 23--53\%
 (Appendix Fig.~\ref{fig:scalinglaw}a). CNextU-Net and AViT fit the windows they have seen better than new ones (validation loss
 1.16--1.47 times the training loss; Appendix Fig.~\ref{fig:scalinglaw}b), so more training would still help them: they are
@@ -554,13 +542,13 @@ the coarsest grid as accurate as AViT at steps 1, 10 and 30. At $\mathrm{Ra}=10^
 AViT and is 99 times more accurate at step 30, for about three times its cost per forecast. At $\mathrm{Ra}=10^8$
 only the full $512\times128$ grid matches, and narrowly; it takes 3,000 times AViT's wall time, so training AViT pays
 off after about 1,500 forecasts. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, but our solver's time step limits that
-comparison, so it is left to Appendix~\ref{app:solver}.
+comparison, so it is left to Appendix~\ref{app:solver}, which also matches the solver against CNextU-Net and TFNO.
 
 
 \textbf{Robustness to Input Noise} (Fig.~\ref{fig:noisemain}). In practice, input frames would be measured with errors. To test how each model copes with them, we added Gaussian noise to the four input frames of the four-hour
 models (no retraining), with $\sigma$ from 1\% to 20\% of each field's training standard deviation. CNextU-Net is the most robust at $\sigma=0.2$ its error grows 1.47 times,
 against 1.62 for TFNO and 1.74 for AViT. AViT stays the most accurate up to $\sigma=0.10$ and is level with
-CNextU-Net at 0.20 (0.074 against 0.072) (Appendix~\ref{app:noise}).
+CNextU-Net at 0.20 (0.074 against 0.072; Appendix~\ref{app:noise} adds the 10\% models and rollouts).
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -573,7 +561,7 @@ and 0.0425, 13--15\% below CNextU-Net), with 92--96\% of rollouts below VRMSE 1 
 The Well's attention error corrected% (App.~\ref{app:avit})
 . \\ \addlinespace[3pt]
 A convolutional alternative & CNextU-Net & Second in accuracy (0.0489--0.0505; 88--89\% of rollouts below VRMSE 1),
-but the slowest to run and the largest in training memory (Appendix~\ref{app:cost}). \\ \addlinespace[3pt]
+but the slowest to run and the largest in training memory (timings and memory in Appendix~\ref{app:cost}). \\ \addlinespace[3pt]
 Little data or time & AViT & Trained on 10\% of the data, it beats the others trained on 100\%
 (0.0447 against 0.0489 and 0.107), and it already leads after one hour. For every model, four hours of training
 instead of one helps far more than ten times more data (up to 35\% against 3--5\%). \\ \addlinespace[3pt]
@@ -607,7 +595,7 @@ ahead or 6\% over 30 steps, because the models are limited by training time, and
 longer-trained released CNextU-Net (Section~\ref{sec:results}). (b) TFNO stays the least accurate at every budget: its
 Fourier layers keep only the coarsest modes, while most of the one-step change is finer. (c) No model beats
 persistence on average during onset: copying a nearly still frame is almost exact, while the models' velocity errors
-are large relative to the tiny velocity variation (Appendix~\ref{app:fields}). (d) At $\mathrm{Ra}=10^6$ a coarse
+are large relative to the tiny velocity variation (Appendix~\ref{app:fields} splits the error by field). (d) At $\mathrm{Ra}=10^6$ a coarse
 solver grid is far more accurate than every network for about three times AViT's cost (Section~\ref{sec:robust}).
 (e) After one hour, TFNO trained on 100\% of the data keeps only 21--25\% of its rollouts below VRMSE 1, against
 53--67\% at 10\%, in both seeds; its four-hour runs are stable, and we did not find the cause.
@@ -637,8 +625,8 @@ family was trained at a single size of about 18M parameters.
 % planned in the abstract only input-noise robustness was run; a third seed, a 30\% data fraction and a fourth,
 % recurrent family (ConvLSTM) were dropped at the mid-project check-in for lack of compute.
 
-\textbf{Future Work.} The following extensions would enable a fairer comparison and provide deeper insights into the performance differences. (1) \emph{A scaling-law analysis}: Training each family at two or three model sizes, on 10\%, 30\% and 100\% of the
-data and for one to 16 hours, would let us conduct a comprehensive scaling law for each family. It would show whether a model's error is limited by data, training time or model size, extending the
+\textbf{Future Work.} Two extensions would make the comparison fairer and more informative. (1) \emph{A scaling-law analysis}: Training each family at two or three model sizes, on 10\%, 30\% and 100\% of the
+data and for one to 16 hours, would allow a scaling law to be fitted for each family. It would show whether a model's error is limited by data, training time or model size, extending the
 one-factor tests of Appendix~\ref{app:scaling}. Doubling TFNO's Fourier modes would test whether its truncation is what holds it back. (2) \emph{A fairer recipe}: The learning rate should be tuned for each model family, as the shared rate reaches the search boundary, while additional seeds and an independent 10\% subset would quantify uncertainty in performance differences.
 
 % \emph{Measures beyond pointwise error.} VRMSE penalises a plume predicted slightly out of place twice, once where it
@@ -652,12 +640,13 @@ one-factor tests of Appendix~\ref{app:scaling}. Doubling TFNO's Fourier modes wo
 
 The check-in feedback answered five questions; each answer was followed. (1) \emph{Bounded solver baseline:} Dedalus
 on three regimes and six grids, matched against AViT, the most accurate model after its correction, and also given for
-CNextU-Net and TFNO (Section~\ref{sec:robust}, Appendix~\ref{app:solver}). (2) \emph{Nusselt number:} time-averaged
-over each rollout against the truth, per Rayleigh number (Section~\ref{sec:results}, Appendix~\ref{app:nusselt}). (3)
-\emph{No full-length TFNO:} its error is documented (Appendix~\ref{app:tfno}), and the released CNextU-Net is the
+CNextU-Net and TFNO (Section~\ref{sec:robust}; setup and costs in Appendix~\ref{app:solver}). (2) \emph{Nusselt number:} time-averaged
+over each rollout against the truth, per Rayleigh number (Section~\ref{sec:results}; per-Ra table in Appendix~\ref{app:nusselt}). (3)
+\emph{No full-length TFNO:} its error is documented in Appendix~\ref{app:tfno}, and the released CNextU-Net is the
 full-data reference. (4) \emph{Onset cut per trajectory:} at 10\% of the developed kinetic energy, with frame 50 as a
 check (Sections~\ref{sec:setup} and~\ref{sec:results}). (5) \emph{Physical-field VRMSE} is the main metric; the paper
-protocol appears only in comparisons with the paper (Appendices~\ref{app:upstream} and~\ref{app:metrics}).
+protocol appears only in comparisons with the paper (pipeline check in Appendix~\ref{app:upstream}; the two
+variants compared in Appendix~\ref{app:metrics}).
 
 \section*{Use of AI Tools}
 \addcontentsline{toc}{section}{Use of AI Tools}

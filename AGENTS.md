@@ -1260,3 +1260,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
 * 2026-12-11: `reports/final_acl.tex`, Table 2 (`tab:released`): rollout columns now Ours / Paper for steps 6-12 only
   (36 and 142 against the paper's ">10"); the 13-30 column and the caption's ">10" sentence removed (owner: tidy
   caption). Caption: "Rollout: mean VRMSE over steps 6-12 of a 30-step rollout from frame 0".
+* 2026-12-11: `reports/final_acl.tex`, abstract shortened from ~330 to ~190 words (owner): motivation, setup and the
+  evaluation angles in two sentences, then findings (1) The Well's two code errors, (2) corrected AViT best (every
+  field, heat transport 5-7%, least memory; lead narrows in turbulent flow), CNextU-Net second and most robust to
+  noise, TFNO fastest single forecast but least accurate, (3) 4 h vs 1 h up to 35% against 3-5% for 10x data. The
+  vague finding (4) and the "1.6 times to 5-7%" detail dropped (both in Table 6). The text now ends on page 8, but
+  Figs. 8 (solver) and 9 (noise) still float onto page 9.

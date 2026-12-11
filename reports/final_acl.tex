@@ -105,12 +105,17 @@
 \twocolumn % back to two columns; no title block here, since the cover carries the title and author
 
 \begin{abstract}
-Once trained, neural networks forecast fluid flows in a fraction of a second, but in science training data come from
-costly simulations and GPU time is limited, while benchmarks report each architecture at a single large budget.
-This project compares how accurately and efficiently three neural-network families (CNextU-Net, TFNO and AViT)
-forecast Rayleigh--B\'enard convection when training data and compute are limited: 10\% or 100\% of the training
-trajectories, and one or four hours on a single GPU. Beyond VRMSE, the models were evaluated across several performance dimensions, including field-wise errors, heat transport, kinetic-energy spectra, robustness to noisy inputs, training and inference costs, and computational efficiency relative to a numerical solver. Our evaluation reveals several key findings: (1) First, we identified two implementation errors in The Well's codebase: its 2-D AViT attends along only one spatial axis, and its released TFNO checkpoint was trained without Fourier layers. (2) With corrected implementations, AViT achieves the highest accuracy and rollout stability across both computational budgets and data fractions. It also leads on every field, comes closest to the true energy spectrum at large scales and to the true heat transport (median error of 5--7\%), and needs the least training memory; its lead narrows in strongly turbulent flow (from 1.6 times at $\mathrm{Ra}=10^6$ to 5--7\% at $10^{10}$). CNextU-Net ranks second in accuracy and exhibits the greatest robustness to noisy inputs, whereas TFNO offers the fastest single-step inference but is the least accurate. (3) Increasing the amount of training data yields relatively modest error reductions (3--5\%), while extending the training budget from one to four hours provides substantially greater improvements (up to 35\%). % AViT trained on 10\% of the data is more accurate than the other two trained on all of it. Aggregate prediction error alone does not fully capture a forecaster's suitability for different applications.
-(4) Finally, we demonstrated that different model families exhibit distinct strengths across the evaluated dimensions and provided a detailed analysis of these trade-offs to guide model selection under varying practical requirements.
+Once trained, neural networks forecast fluid flows in a fraction of a second, but scientific training data are costly
+and GPU time is limited, while benchmarks compare architectures at a single large budget. We compare three families,
+CNextU-Net, TFNO and AViT, forecasting Rayleigh--B\'enard convection with 10\% or 100\% of the training trajectories
+and one or four hours on one GPU, and evaluate them beyond VRMSE: per field, heat transport, energy spectra,
+robustness to noisy inputs, cost, and against a numerical solver. (1) The Well's code has two errors: its 2-D AViT
+attends along only one axis, and its released TFNO was trained without its Fourier layers. (2) Once corrected, AViT
+is the most accurate and stable model at both budgets and data fractions, on every field and in heat transport
+(median error 5--7\%), and needs the least training memory; its lead narrows in strongly turbulent flow. CNextU-Net is
+second and the most robust to noisy inputs; TFNO is the fastest for a single forecast but the least accurate. (3)
+Four hours of training instead of one reduce the error by up to 35\%, ten times more data by only 3--5\%.
+% AViT trained on 10\% of the data is more accurate than the other two trained on all of it.
 \end{abstract}
 
 \section{Introduction}

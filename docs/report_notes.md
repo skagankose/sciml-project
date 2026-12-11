@@ -2495,3 +2495,18 @@ Kaplan 2020, Hoffmann 2022, Muennighoff 2023, Porian 2024 (arXiv pages checked 2
 - 2026-12-06: TFNO 100% one-hour point added to `fig_scaling` from its four-hour runs' 1 h checkpoint: validation loss 0.0178, training loss 0.0167; 1 h -> 4 h -23% (Table 17, marked as from checkpoints).
 
 - 2026-12-06: Appendix G no longer shows the Hoffmann scaling-law equation (owner): retitled "What Limits Each Model: Data, Training Time or Capacity"; the three direct tests stand alone, with Kaplan/Hoffmann cited as motivation. Backup: scratchpad `final_acl_before_drop_equation.tex`.
+
+- 2026-12-11: evidence for main-text claims moved into the main text of `reports/final_acl.tex` (owner: claims that
+  only pointed to an appendix). New numbers, all 100% data / 4 h, seed means, test set:
+  * Developed one-step VRMSE with other onset cuts (kinetic energy at 10% / 25% / 50% of its developed level, frame
+    50): AViT 0.0425 / 0.0417 / 0.0405 / 0.0418; CNextU-Net 0.0489 / 0.0480 / 0.0468 / 0.0483; TFNO 0.1074 / 0.1054 /
+    0.1025 / 0.1060; released CNextU-Net 0.0382 / 0.0377 / 0.0369 / 0.0382; persistence 0.2292 / 0.2275 / 0.2225 /
+    0.2258. At most 4.7% change, same ranking. Onset share of the all-window sum: AViT 66%, CNextU-Net 72%, TFNO 61%,
+    released 87%, persistence 16%.
+  * Developed one-step VRMSE per Rayleigh number (1e6 ... 1e10): AViT 0.0078 / 0.0125 / 0.0281 / 0.0577 / 0.1025;
+    CNextU-Net 0.0131 / 0.0184 / 0.0349 / 0.0650 / 0.1090; TFNO 0.0365 / 0.0607 / 0.0996 / 0.1436 / 0.1892.
+    CNextU-Net / AViT: 1.67 -> 1.06 (10% data: 1.57 -> 1.05). Per seed pair at 1e10 the ratio spans 1.02-1.08, so the
+    report now quotes the seed means (1.6-1.7 -> 5-6%) instead of "5-7%".
+  * Released TFNO (paper-era forward) on test: all 0.300, onset 0.594, developed 0.1933, paper protocol 0.663.
+    AViT as released: all 0.112, onset 0.245, developed 0.0636, paper protocol 0.245 (onset and paper protocol
+    coincide: 0.2451 and 0.2454); rollouts 5.64 / 0.83 / 0.69, below 1 / 2 / 5: 0.61 / 0.81 / 0.89; Nusselt 25%.

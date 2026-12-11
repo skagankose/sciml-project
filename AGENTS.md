@@ -1321,3 +1321,20 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   `[b]` (owner): it moves from the bottom of page 5 to the top of page 4, right after Section 3.1. Side effects: page 7
   now holds Figs. 6-8 (2.5 pt float overrun, not visible) and the report is 24 pages instead of 23; the main text
   still ends on page 9.
+* 2026-12-11: `reports/final_acl.tex`, main-text claims now show their evidence instead of only pointing to an appendix
+  (owner). Numbers in `docs/report_notes.md` (end of section 22a).
+  * The onset cut: Table 4 (`tab:onsetsplit`) gains developed columns for cuts at 25% and 50% of the developed kinetic
+    energy and at frame 50 (at most 5% change, same ranking).
+  * New one-column Table 3 (`tab:rayleigh`): developed one-step VRMSE per Rayleigh number at 100% / 4 h, and the
+    CNextU-Net / AViT ratio (1.67 -> 1.06). The text, Table 7 and Appendix E.2 now say 1.6-1.7 -> 5-6% (seed means;
+    "5-7%" was the looser per-seed range).
+  * "Not limited by data": points to Fig. 4a (flat across data fractions; 1 h and 4 h far apart for CNextU-Net and
+    AViT) and to the "what limits" table, moved from Appendix G into Section 3.2 as one-column Table 6
+    (`tab:scalinglaw`).
+  * Table 2 (`tab:test`) gains the released TFNO and AViT-as-released rows, and the caption gives the published
+    0.670 / 0.657. Table 5 (`tab:rollout`) gains an AViT-as-released row and a Nusselt median-error column.
+  * Inline numbers replace pointers for the solver at Ra 1e10 (full grid 1.2-1.8x less accurate), CNextU-Net's
+    training memory (61 / 49 / 9 GB) and the onset velocity / buoyancy errors.
+  * A missing full stop after "mostly measure onset" was fixed; it had been lost in a commented-out line.
+  * Main text now ends on page 10 (was 9); 24 pages, no undefined references. The only overfull box is the
+    invisible 2.5 pt float overrun on page 7. Backup: scratchpad `final_acl_before_evidence.tex`.

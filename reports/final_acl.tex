@@ -217,15 +217,14 @@ grids, shows at what cost a classical method matches them (Appendix~\ref{app:sol
 \toprule
 & \multicolumn{2}{c}{One-step VRMSE} & \multicolumn{2}{c}{Rollout VRMSE} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
-Model & Ours & Paper & 6--12 & 13--30 \\
+Model & Ours & Paper & Ours & Paper \\
 \midrule
-CNextU-Net & 0.6688 & 0.6699 & 36 & 35 \\
-TFNO$^{*}$ & 0.6634 & 0.6566 & 142 & 169 \\
+CNextU-Net & 0.6688 & 0.6699 & 36 & $>10$ \\
+TFNO$^{*}$ & 0.6634 & 0.6566 & 142 & $>10$ \\
 \bottomrule
 \end{tabular*}
 \caption{The released CNextU-Net and TFNO scored by our pipeline on the test split (paper protocol), against the
-published results. Rollout: mean VRMSE over steps 6--12 and 13--30 of a 30-step rollout from frame 0; the paper
-states only that both exceed 10, which our values replicate. $^{*}$With the paper-era forward pass that skipped its
+published results. Rollout: mean VRMSE over steps 6--12 of a 30-step rollout from frame 0. $^{*}$With the paper-era forward pass that skipped its
 Fourier layers (Appendix~\ref{app:tfno}).}
 \label{tab:released}
 \end{table}

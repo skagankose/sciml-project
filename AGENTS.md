@@ -1338,3 +1338,14 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   * A missing full stop after "mostly measure onset" was fixed; it had been lost in a commented-out line.
   * Main text now ends on page 10 (was 9); 24 pages, no undefined references. The only overfull box is the
     invisible 2.5 pt float overrun on page 7. Backup: scratchpad `final_acl_before_evidence.tex`.
+* 2026-12-11: `reports/final_acl.tex`, the Rayleigh-number analysis is no longer a significant finding (owner).
+  * Moved to Appendix E.2: the per-Ra table (`tab:rayleigh`, now Table 13, under E.2's paragraph).
+  * Removed from the main text:
+    * the one-step paragraph's sentences on the narrowing lead;
+    * the "Strongly turbulent flow" row of the use-case table (`tab:choice`);
+    * Section 2's main-text measure.
+  * Section 2 and the Appendix E intro now list it among the four appendix measures. The abstract had no
+    Rayleigh-number finding.
+  * Main text ends on page 9 (AI statement), References on page 10; 24 pages, clean build apart from the invisible
+    2.5 pt float overrun on page 7.
+  * The slides' takeaway still mentions the narrowing lead. Backup: scratchpad `final_acl_before_rayleigh_move.tex`.

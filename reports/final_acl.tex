@@ -247,13 +247,13 @@ developed convection (Table~\ref{tab:onsetsplit}).
 \textbf{Additional Measures.} VRMSE averages the error over fields, regimes and forecast windows, so it cannot show
 where or how a model fails. We therefore also evaluated the models from several further angles, and the main text
 reports those with noteworthy results. Section~\ref{sec:results} examines the \emph{error around each trajectory's
-onset}, which shows how onset dominates any mean over all windows. It also splits the error by \emph{Rayleigh
-number}, to test whether a model's lead holds from gentle to strongly turbulent convection, compares the predicted
+onset}, which shows how onset dominates any mean over all windows. It also compares the predicted
 \emph{heat transport} with the truth as a physical rather than pointwise measure, and asks \emph{what limits each
 model}, whether data, training time or the architecture. Section~\ref{sec:robust} compares the networks with a
 \emph{numerical solver}, to find the cost at which a classical method matches them, and tests their
-\emph{robustness to noisy inputs}, since measured initial states are never exact. Three further measures which mostly confirm the
-ranking, are reported in Appendix~\ref{app:results}. These are the \emph{error per field}, since the
+\emph{robustness to noisy inputs}, since measured initial states are never exact. Four further measures, which mostly confirm the
+ranking, are reported in Appendix~\ref{app:results}. These are the \emph{error by Rayleigh number}, which tests
+whether a model's lead holds from gentle to strongly turbulent convection, the \emph{error per field}, since the
 four-field mean can hide which field a model gets wrong, the \emph{kinetic-energy spectrum}, which shows at which
 spatial scales a forecast is wrong, and the \emph{cost to use} each model.
 
@@ -370,10 +370,7 @@ trajectories.
 After four hours of training, AViT is the most accurate model at both
 data fractions. In developed convection its error is 0.043 with 100\% of the data, compared with 0.049 for
 CNextU-Net and about 0.11 for TFNO. Even when trained on only 10\% of the data (0.045), AViT is more accurate than the
-other two models trained on all of it. Its lead narrows, however, in strongly turbulent flow. From
-$\mathrm{Ra}=10^6$ to $10^{10}$ the developed-convection error of every model grows up to 13 fold, and AViT's
-advantage over CNextU-Net shrinks from a factor of 1.7 to 1.06 (Table~\ref{tab:rayleigh}, with rollouts and the 10\%
-models in Appendix~\ref{app:rayleigh}). TFNO's larger error is most likely architectural. Its Fourier layers keep only the coarsest modes
+other two models trained on all of it. TFNO's larger error is most likely architectural. Its Fourier layers keep only the coarsest modes
 ($|k_x|\le12.6$), whereas most of the change from one frame to the next occurs at finer scales, so its forecasts are
 too smooth, as the blurred plumes in Fig.~\ref{fig:snapshots} show (Appendix~\ref{app:spectrum} gives the energy
 spectra). 
@@ -381,25 +378,6 @@ spectra).
 Finally, ten times more data lowers the
 developed-convection error by only 3--5\%, whereas four hours of training instead of one lowers it by up to 35\%, as
 discussed below.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Rayleigh number & $10^6$ & $10^7$ & $10^8$ & $10^9$ & $10^{10}$ \\
-\midrule
-AViT & \textbf{0.008} & \textbf{0.012} & \textbf{0.028} & \textbf{0.058} & \textbf{0.102} \\
-CNextU-Net & 0.013 & 0.018 & 0.035 & 0.065 & 0.109 \\
-TFNO & 0.036 & 0.061 & 0.100 & 0.144 & 0.189 \\
-\midrule
-CNextU-Net / AViT & 1.67 & 1.48 & 1.24 & 1.13 & 1.06 \\
-\bottomrule
-\end{tabular}
-\caption{One-step test VRMSE in developed convection for each Rayleigh number, with 100\% of the data and four hours of
-training (seed mean, 35 test trajectories per value). The last row gives AViT's lead over CNextU-Net.}
-\label{tab:rayleigh}
-\end{table}
 
 \begin{table}[t]
 \centering\footnotesize
@@ -649,10 +627,7 @@ Noisy inputs% (Sec.~\ref{sec:robust})
 1.68--1.74 for AViT. AViT remains about as accurate in absolute terms. \\ \addlinespace[3pt]
 Fastest single forecast% (App.~\ref{app:cost})
  & TFNO & A 30-step forecast takes 133--135\,ms, compared with 167--170\,ms for AViT and 248\,ms for
-CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\ \addlinespace[3pt]
-Strongly turbulent flow% (App.~\ref{app:rayleigh})
- & AViT, narrowly & The error of every model grows five- to thirteenfold from $\mathrm{Ra}=10^6$ to $10^{10}$,
-and AViT's lead over CNextU-Net shrinks from a factor of 1.6--1.7 to 5--6\% (Table~\ref{tab:rayleigh}). \\
+CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\
 \bottomrule
 \end{tabularx}
 \caption{Which model to use under which constraint, after four hours of training unless the row states otherwise.
@@ -1006,9 +981,9 @@ level.
 \section{Further Measurements of the Models}
 \label{app:results}
 
-This appendix reports the three measures that Section~\ref{sec:setup} leaves to the appendix, namely the error per
-field, the kinetic-energy spectrum and the cost, and gives details of the Rayleigh-number, onset, heat-transport and
-noise analyses of the main text. All results are for the four-hour models unless stated otherwise.
+This appendix reports the four measures that Section~\ref{sec:setup} leaves to the appendix, namely the error by
+Rayleigh number, the error per field, the kinetic-energy spectrum and the cost, and gives details of the onset,
+heat-transport and noise analyses of the main text. All results are for the four-hour models unless stated otherwise.
 
 \subsection{Error per Field}
 \label{app:fields}
@@ -1054,9 +1029,27 @@ vertical velocities $u$ and $w$. Bold marks the best of our models at each budge
 
 From $\mathrm{Ra}=10^6$ to $10^{10}$, the one-step error in developed convection grows five- to thirteenfold for
 every model, persistence included (Fig.~\ref{fig:rayleigh}). The ranking holds at every Rayleigh number, but AViT's
-lead over CNextU-Net shrinks from a factor of 1.6--1.7 to 5--6\% (Table~\ref{tab:rayleigh} gives the values with all
-the data). After 30 steps every model remains below persistence,
+lead over CNextU-Net shrinks from a factor of 1.6--1.7 to 5--6\% (Table~\ref{tab:rayleigh} gives the values with
+100\% of the data). After 30 steps every model remains below persistence,
 and AViT is the most accurate at every Rayleigh number.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Rayleigh number & $10^6$ & $10^7$ & $10^8$ & $10^9$ & $10^{10}$ \\
+\midrule
+AViT & \textbf{0.008} & \textbf{0.012} & \textbf{0.028} & \textbf{0.058} & \textbf{0.102} \\
+CNextU-Net & 0.013 & 0.018 & 0.035 & 0.065 & 0.109 \\
+TFNO & 0.036 & 0.061 & 0.100 & 0.144 & 0.189 \\
+\midrule
+CNextU-Net / AViT & 1.67 & 1.48 & 1.24 & 1.13 & 1.06 \\
+\bottomrule
+\end{tabular}
+\caption{One-step test VRMSE in developed convection for each Rayleigh number, with 100\% of the data and four hours of
+training (seed mean, 35 test trajectories per value). The last row gives AViT's lead over CNextU-Net.}
+\label{tab:rayleigh}
+\end{table}
 
 \begin{figure}[!htbp]
 \centering

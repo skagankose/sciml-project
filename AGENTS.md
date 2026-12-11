@@ -1438,3 +1438,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   Introduction wording; Section 4 back to "Limitations and Future Work" with its contents entries as before). With
   the owner's longer abstract the main text now runs about 5 lines onto page 9 (end of the AI statement); 22 pages,
   no undefined references. The slides' backup index still names the old appendix letters (App. B, C, E, F, G).
+* 2026-12-11: README shortened (owner) from 237 to 134 lines, with the professors' code requirements first: where to get
+  the data and checkpoints, setup, and how to run the main experiments (training, evaluation, pipeline check,
+  references, input-noise robustness through `eval-uq`, the Dedalus solver), then tables, figures and the report,
+  the HPC3 runbook pointer, tests and a short layout. Dropped as covered by the report or `--help`: the study summary,
+  findings, compute totals, the command table and the reference numbers. Slides left unchanged (owner): their backup
+  index is consistent within the deck.

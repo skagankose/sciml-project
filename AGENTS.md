@@ -1252,3 +1252,8 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   * README: data and checkpoint sources (The Well download, Hugging Face pins), one-GPU commands for the main
     experiments, pdfLaTeX build, slides. Slides and the UCI logo added to git; Q&A notes and beamer by-products
     ignored.
+* 2026-12-11: `reports/final_acl.tex`, Table 2 (`tab:released`, pipeline check) is now one column wide (owner):
+  columns Model, one-step VRMSE ours / paper, rollout VRMSE steps 6-12 / 13-30 (ours). The published rollout column
+  (">10" for both) is dropped; the caption says the paper states only that both windows exceed 10, which our values
+  replicate, and defines the rollout windows (mean over steps of a 30-step rollout from frame 0, paper protocol).
+  It sits at the top of page 3, left column; the main text still runs into page 9.

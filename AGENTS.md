@@ -1474,3 +1474,10 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   right column). Committed with the owner's edits: the solver paragraph shortened (the Ra 1e8 time and break-even
   sentence and the time-step remark now pointed to Appendix E), and `[!b]` for the solver figure. The main text ends
   on page 8 and the References start at the bottom of its right column; 22 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, Table 6 (`tab:choice`) gains a row for abstract finding (5) (owner asked for the
+  abstract finding missing from the table): "Mild convection (Ra = 1e6)", best choice "Numerical solver". The
+  evidence: the 128x32 grid matches AViT, is 99 times more accurate after 30 steps and costs about three times as much
+  per forecast; at Ra 1e8 only the full grid matches, at about 95 times the cost. Since the solver is not one of the
+  three networks, the column "Best of the Three" became "Best Choice" and the caption says "model or solver".
+  Findings (1) (the attention error, in row 1) and (3) (onset) are about the benchmark and the reporting, not model
+  choice, so they have no row. The main text ends at the bottom of page 8; 22 pages, clean build.

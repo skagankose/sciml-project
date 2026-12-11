@@ -576,7 +576,7 @@ noise added to the input frames (100\% data, four hours, seed mean).}
 \centering\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-If the Priority is & Best of the Three & Trade-off and Evidence \\
+If the Priority is & Best Choice & Trade-off and Evidence \\
 \midrule
 Accurate and stable forecasts & AViT & It has the lowest one-step error at both data fractions (0.0447 and 0.0425,
 11--13\% below CNextU-Net), and 92--96\% of its rollouts stay below VRMSE 1 (Table~\ref{tab:rollout}). This holds
@@ -593,10 +593,14 @@ Noisy inputs% (Sec.~\ref{sec:robust})
 1.68--1.74 for AViT. AViT remains about as accurate in absolute terms. \\ \addlinespace[3pt]
 Fastest single forecast% (App.~\ref{app:cost})
  & TFNO & A 30-step forecast takes 133--135\,ms, compared with 167--170\,ms for AViT and 248\,ms for
-CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\
+CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\ \addlinespace[3pt]
+Mild convection ($\mathrm{Ra}=10^6$) & Numerical solver & A coarse $128\times32$ grid matches AViT and is 99 times
+more accurate after 30 steps, at about three times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full grid
+matches AViT, at about 95 times its cost per forecast. \\
 \bottomrule
 \end{tabularx}
-\caption{Which model to use under which constraint, after four hours of training unless the row states otherwise.
+\caption{Which model or solver to use under which constraint, after four hours of training unless the row states
+otherwise.
 The recommendations hold for the configurations and budgets studied here.}
 \label{tab:choice}
 \end{table*}

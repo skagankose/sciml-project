@@ -1404,3 +1404,17 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     the true field's colour range. Its caption points to Fig. 6 for the true flow, and it now sits at the top of page
     3 beside Section 3.1. The slides do not use this figure.
   * Backup: scratchpad `final_acl_before_8pages.tex`.
+* 2026-12-11: `reports/final_acl.tex`, three gaps from the check against the professors' expectations closed (owner chose
+  items 1, 3 and 4; no Conclusion section added). The main text still ends on page 8; 22 pages, clean build.
+  * Check-in response, answer (1): it now says the solver is matched against AViT (Section 3.3) and against
+    CNextU-Net, the model the professors named, in Appendix F (the 128x32 and 256x64 grids at Ra 1e6 and 1e8).
+  * Reproducibility: Training says each field is normalised by The Well's training-split mean and standard deviation
+    (D4), and Data says the 10% subset is listed in the repository (`tasks/subset_10.json`).
+  * Heat Transport gives the result per Rayleigh number: AViT within 6% up to Ra 1e9, 16-20% too little heat at 1e10.
+  * To stay within 8 pages, with the same content:
+    * the check-in paragraph was tightened;
+    * four paragraph endings were shortened, among them TFNO's one-hour instability, whose "in both seeds" stays in
+      What Did Not Work.
+  * The References contents entry is now added right after acl.sty's heading (an `etoolbox` patch in the preamble;
+    acl.sty unchanged). Otherwise it recorded page 8 when the main text filled page 8 exactly.
+  * Backup: scratchpad `final_acl_before_checkin_fixes.tex`.

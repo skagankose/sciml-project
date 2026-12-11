@@ -21,6 +21,14 @@
 \usepackage{xurl}  % long commit URLs break across lines
 \usepackage{float}    % [H]: appendix floats stay exactly where they are written
 \usepackage{stfloats} % lets two-column floats (table*, figure*) sit at the bottom of a page with [b]
+% Contents entry for References added right after acl.sty's heading, so it records the heading's page even when the
+% main text ends at the bottom of a column (acl.sty itself unchanged).
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\thebibliography}{\section*{References\@mkboth{References}{References}}}
+  {\section*{References\@mkboth{References}{References}}\phantomsection\addcontentsline{toc}{section}{References}}
+  {}{\errmessage{Could not add the References contents entry}}
+\makeatother
 
 % Final-report figures (both data fractions; scripts/final_figures.py) first, then the mid-project ones that did
 % not change (scripts/report_figures.py: the physical system, the pipeline check, the data loader). The figures are
@@ -159,7 +167,7 @@ seven Prandtl numbers from 0.1 to 10. Each trajectory starts from rest with a sl
 contains 200 frames of the four fields on a $512\times128$ grid, spaced 0.25 simulation time units apart. We kept The
 Well's official split by trajectory, with 1,400 trajectories for training, 175 for validation and 175 for testing
 (40, 5 and 5 per regime). Models were trained either on the full training split or on a 10\% subset of 140
-trajectories (4 per regime). This subset was drawn once and shared by every model. All models were
+trajectories (4 per regime). This subset, listed in our repository, was drawn once and shared by every model. All models were
 evaluated on the full test split.
 
 \textbf{Models.} We used The Well's own implementations of the three models (Table~\ref{tab:models}) and trained
@@ -194,7 +202,7 @@ TFNO~\cite{li2021fno,kossaifi2024tfno} and AViT~\cite{mccabe2024mpp}, each in Th
 \end{table}
 
 \textbf{Training.} All models were trained with the same recipe on one A100 GPU. We minimised the mean squared
-error (MSE) of the one-step prediction on normalised fields with AdamW at batch size 64, as in The Well. Training used
+error (MSE) of the one-step prediction on fields normalised by The Well's training-split mean and standard deviation, with AdamW at batch size 64, as in The Well. Training used
 full precision (fp32), because TFNO's Fourier layers fail in half precision (bf16). The learning rate warms up to
 $10^{-3}$ and then decays to zero along a cosine schedule over four hours. This rate was chosen for all three models by an equal-budget search with 20-minute runs at three rates.
 % (Appendix~\ref{app:recipe}) 
@@ -486,8 +494,7 @@ flat across data fractions, while for CNextU-Net and AViT the one-hour and four-
 validation losses in Table~\ref{tab:scalinglaw} lead to the same conclusion.
 Over 30-step rollouts from developed flow, more data helps slightly, reducing the error by 6\% for AViT, 3.5\% for
 TFNO and 1.7\% for CNextU-Net (Fig.~\ref{fig:scaling}c). It also does not close the gap to the released CNextU-Net in
-developed convection, since the error of our CNextU-Net only falls from 1.32 to 1.28 times that of the released
-model.
+developed convection, since our CNextU-Net's error only falls from 1.32 to 1.28 times the released model's.
 
 \textbf{Rollouts} (Table~\ref{tab:rollout}, Fig.~\ref{fig:rollouts}). The models were trained to predict one step
 ahead from true frames. In a rollout, however, they receive their own slightly wrong outputs as inputs,
@@ -503,8 +510,7 @@ and 0.54. AViT also keeps the largest share of rollouts below VRMSE 1 for all 30
 88--89\% for CNextU-Net and 75--77\% for TFNO). 
 
 After one hour of training, AViT is already the most stable model, with 74--76\% of its rollouts staying below VRMSE
-1, compared with at most 60\% for the other models. At this budget, TFNO trained on 100\% of the data is unstable in
-both seeds.
+1, compared with at most 60\% for the other models. At this budget, TFNO trained on 100\% of the data is unstable.
 
 %\emph{Other views.} 
 % 77\% below VRMSE 1, and a tenth of its rollouts exceed 5).
@@ -524,7 +530,8 @@ in Appendix~\ref{app:avit}.
 and is the main physical quantity of interest in Rayleigh--B\'enard convection. We averaged it over each 30-step
 rollout from developed flow and compared it with the true value. The median error is 5--7\% for AViT, 20--21\% for
 TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (last column of
-Table~\ref{tab:rollout}, with the error per Rayleigh number in Appendix~\ref{app:nusselt}). A low pointwise error therefore does not guarantee
+Table~\ref{tab:rollout}). AViT stays within 6\% of the truth up to $\mathrm{Ra}=10^9$ but carries 16--20\% too
+little heat at $10^{10}$ (Appendix~\ref{app:nusselt} gives every model per Rayleigh number). A low pointwise error does not guarantee
 the right physics, since CNextU-Net is second of our models in VRMSE but last in heat transport.
 
 \textbf{What Limits Each Model} (Table~\ref{tab:scalinglaw}). To find out whether data, training time or the
@@ -551,8 +558,8 @@ AViT & $-12$\% & $-33$/$-45$\%$^{\dagger}$ & 1.45/1.16 & time \\
 \bottomrule
 \end{tabular}
 \caption{Change in validation loss with ten times more data and with four hours of training instead of
-one, and the ratio of validation to training loss after four hours. $^{\dagger}$Partly from the one-hour checkpoint
-of the four-hour run.}
+one, and the ratio of validation to training loss after four hours. $^{\dagger}$Partly from a four-hour run's one-hour
+checkpoint.}
 \label{tab:scalinglaw}
 \end{table}
 
@@ -571,7 +578,7 @@ times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full $512\times12
 narrowly. It costs about 95 times as much per forecast as AViT and takes 3,000 times as long, so training AViT pays
 off after about 1,500 forecasts. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, and even the full grid is 1.2--1.8
 times less accurate at every step. Our solver's time step limits this comparison, however, so Appendix~\ref{app:solver}
-discusses it, together with the solver's matches for CNextU-Net and TFNO.
+discusses it, together with the matches for CNextU-Net and TFNO.
 
 
 \textbf{Robustness to Input Noise} (Fig.~\ref{fig:noisemain}). In practice, the input frames would come from
@@ -670,14 +677,14 @@ between models.
 \section*{Response to the Check-in Feedback}
 \addcontentsline{toc}{section}{Response to the Check-in Feedback}
 
-The check-in feedback answered five questions, and we followed each answer. (1) The solver baseline was kept to
-three regimes and six grids (Section~\ref{sec:robust}, with its setup in Appendix~\ref{app:solver}). (2) The Nusselt
-number is averaged over each rollout and compared with the truth for each Rayleigh number (Section~\ref{sec:results},
-with the per-regime table in Appendix~\ref{app:nusselt}). (3) No full-length TFNO was trained. Appendix~\ref{app:tfno}
-documents the error in the released TFNO instead, and the released CNextU-Net serves as the full-data reference.
-(4) The onset cut is set for each trajectory, with frame 50 as a check (Table~\ref{tab:onsetsplit}). (5) The
-physical-field VRMSE is the main metric, and the paper protocol is used only to compare with the paper
-(Appendix~\ref{app:metrics} compares the two).
+We followed each of the five check-in answers. (1) The solver ran on three regimes and six grids. It is
+matched against AViT in Section~\ref{sec:robust} and against CNextU-Net in Appendix~\ref{app:solver}, where the
+$128\times32$ and $256\times64$ grids match CNextU-Net at $\mathrm{Ra}=10^6$ and $10^8$. (2) The rollout-averaged
+Nusselt number is compared with the truth for each Rayleigh number (Section~\ref{sec:results}, with the per-regime
+table in Appendix~\ref{app:nusselt}). (3) No full-length TFNO was trained. Appendix~\ref{app:tfno} documents the
+released TFNO's error, and the released CNextU-Net is the full-data reference. (4) The onset cut is set for each
+trajectory, with frame 50 as a check (Table~\ref{tab:onsetsplit}). (5) Physical-field VRMSE is the main metric, and
+the paper protocol is used only for comparisons with the paper (Appendix~\ref{app:metrics} compares the two).
 
 \section*{Use of AI Tools}
 \addcontentsline{toc}{section}{Use of AI Tools}
@@ -689,8 +696,6 @@ request and result was chosen or approved by the author, and every number in the
 outputs of the runs.
 
 % References in two columns, as in the ACL template (owner, 2026-12-11); the appendix switches to one column.
-\phantomsection
-\addcontentsline{toc}{section}{References}
 % List every entry of final_acl.bib, including works consulted but not cited in the text (owner, 2026-12-08).
 \nocite{*}
 \bibliography{final_acl}

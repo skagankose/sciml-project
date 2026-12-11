@@ -1444,3 +1444,5 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   the HPC3 runbook pointer, tests and a short layout. Dropped as covered by the report or `--help`: the study summary,
   findings, compute totals, the command table and the reference numbers. Slides left unchanged (owner): their backup
   index is consistent within the deck.
+* 2026-12-11: owner's edit committed: the appendices' one-line intro ("The appendices give details of the main text
+  and analyses not shown there.") removed. PDF rebuilt: 22 pages, no overfull boxes or undefined references.

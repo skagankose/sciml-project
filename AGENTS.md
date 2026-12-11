@@ -1317,3 +1317,7 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   listed among the main-text measures in Section 2. Not shortened for the page limit (owner will): 24 pages, main
   text ends on page 9 (Table 5, check-in response, AI statement), clean build. Backup: scratchpad
   `final_acl_before_readability.tex`.
+* 2026-12-11: `reports/final_acl.tex`, Fig. 2 (`fig:avitmain`, AViT as released vs corrected) placed `[t]` instead of
+  `[b]` (owner): it moves from the bottom of page 5 to the top of page 4, right after Section 3.1. Side effects: page 7
+  now holds Figs. 6-8 (2.5 pt float overrun, not visible) and the report is 24 pages instead of 23; the main text
+  still ends on page 9.

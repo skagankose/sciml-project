@@ -1266,3 +1266,23 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   noise, TFNO fastest single forecast but least accurate, (3) 4 h vs 1 h up to 35% against 3-5% for 10x data. The
   vague finding (4) and the "1.6 times to 5-7%" detail dropped (both in Table 6). The text now ends on page 8, but
   Figs. 8 (solver) and 9 (noise) still float onto page 9.
+* 2026-12-11: `reports/final_acl.tex` regrouped by significance (owner; groups A/B/C in
+  `docs/measurements_and_findings.md`). Backup before: scratchpad `final_acl_before_findings_regroup.tex`.
+  * Abstract: findings (1) The Well's two code errors (TFNO without Fourier layers yet matching its score; AViT least
+    -> most stable when corrected), (2) corrected AViT best, on 10% beating the others on 100%, (3) training time over
+    data, (4) onset dominates all-window means, (5) solver at Ra 1e6 / 1e8, (6) use cases: CNextU-Net noise, TFNO
+    fastest single forecast. Heat transport and the pipeline reproduction no longer in it.
+  * Sec. 3.1 retitled "Errors in The Well's Code": the pipeline check and Table 2 (`tab:released`) moved to the start
+    of Appendix B (retitled "The Well's Released Checkpoints and Code"), together with the released CNextU-Net's
+    one-step-vs-rollout contrast (removed from Rollouts). The onset paragraph now carries the 96% paper-protocol share.
+  * Sec. 3.2 one-step paragraph adds AViT-on-10% beating the others on 100% and the Rayleigh-number result (lead 1.6x
+    -> 5-7%); the seed sentence moved to Appendix C ("Seeds"). Section 2's measure list re-lettered: main text (a)
+    onset, (b) Rayleigh number, (c) limits, (d) solver, (e) noise; appendix (f)-(i) per field, spectrum, heat
+    transport, cost.
+  * Table 5 (`tab:choice`): rows for memory, every field, spectrum and heat transport removed; CNextU-Net row without
+    cost numbers; TFNO row gives all three forecast times (133-135 / 167-170 / 248 ms). Sec. 3.4 "Beyond Model Choice"
+    keeps the limits and the solver (corrected: at Ra 1e8 only the full grid matches AViT, not a coarse grid).
+  * Layout: the "what limits" figure moved to Appendix G (full-width `fig_scaling.pdf`; main text cites "Appendix
+    Fig."); the snapshot, solver and noise figures are defined after the rollouts figure with `[!tb]`. Main text now
+    ends on page 8 (Sec. 4, check-in response and AI statement), References from page 9; 22 pages, no overfull
+    boxes or undefined references. Typo "mote" in Appendix G fixed.

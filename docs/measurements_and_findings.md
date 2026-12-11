@@ -77,3 +77,21 @@ Findings (2)-(3) cover Table 5 rows 1, 6, 8 and 9 and the data/training result. 
 spectrum results appear only in the abstract's list of angles. The strongest candidate for one more concrete
 example in finding (4): the turbulence result (error x5-13 from Ra 1e6 to 1e10; AViT's lead shrinks to 5-7%), or
 CNextU-Net's contrast (second in VRMSE, last in heat transport).
+
+## Placement decided 2026-12-11 (owner)
+
+Supersedes the abstract list above. Findings were sorted into three groups:
+
+* **A, significant: abstract and main text.** A1 released TFNO trained without its Fourier layers yet reproduces its
+  published score; A2 The Well's 2-D AViT attends along one axis, least stable -> most stable when corrected; A4
+  training time over data (1 h -> 4 h up to -35%, 10x data -3 to -5%); A5 corrected AViT most accurate and stable at
+  both budgets and fractions, and on 10% beats the others on 100%; A6 onset dominates all-window means and reverses
+  rankings; A7 solver: at Ra 1e6 a coarse grid is as accurate as the best network for ~3x its cost, at 1e8 only the
+  full grid matches AViT, at 3,000x its cost. A3 (pipeline reproduces the published scores) is expected, so it moved
+  to Appendix B with its table.
+* **B, supporting: main text, not abstract.** B2 what limits each model (Sec. 3.2 text; its figure in Appendix G);
+  B3 CNextU-Net most robust to noise (Sec. 3.3; also an abstract use case with TFNO's fastest single forecast); B4
+  AViT's lead narrows from Ra 1e6 to 1e10 (Sec. 3.2). B1 (released CNextU-Net better one step, less stable over
+  rollouts) moved to Appendix B.
+* **C, appendix only.** Heat transport, error per field, spectrum, cost (Table 5 keeps only the TFNO forecast-time row
+  that backs the abstract's use case), seed agreement (Appendix C).

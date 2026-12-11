@@ -64,7 +64,7 @@
   \end{tikzpicture}}
 
 \title{Data--Compute Trade-offs in Neural Forecasting\\of Rayleigh--B\'enard Convection}
-\subtitle{Convolutional, Spectral and Attention Models Compared}
+\subtitle{Convolutional, Neural Operator and Attention Models Compared}
 \author{Suha Kagan Kose}
 \institute{EECS 221: Machine Learning for Science}
 \date{Final Presentation \textperiodcentered{} December 2026}
@@ -209,13 +209,13 @@ the grid a numerical solver needs to match it. The details are in the backup sli
     \begin{column}{0.46\textwidth}
       {\centering\small\bfseries\color{ucib}Error over a 30-step forecast\par}\vspace{3pt}
       \includegraphics[width=\linewidth]{fig_pres_accuracy.pdf}\par\vspace{1pt}
-      {\tiny\color{muted}Test VRMSE, developed flow, 100\% data, 4\,h; log scale\par}
+      % {\tiny\color{muted}Test VRMSE, developed flow, 100\% data, 4\,h; log scale\par}
       \vspace{2pt}
       \keybox{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
         \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
           \item \av{}: best at every data size and budget
           \item \tf{}: blurs the plumes (coarse modes)
-          \item Released: best at 1 step, drifts more
+          \item Released (12H/H100): best at 1 step, drifts more at 30-step rollout
         \end{itemize}\end{minipage}}
     \end{column}
     \begin{column}{0.52\textwidth}
@@ -306,7 +306,6 @@ a coarse numerical solver is far more accurate; networks pay off for turbulent f
     %       \tf{} was trained without its Fourier layers, yet still reproduces the published score.
     \item \textbf{\av{} is the strongest model} at both data sizes and budgets: most accurate and stable,
           best on every field, the energy spectrum and heat transport (median error 5--7\%), least peak training memory.
-          Its lead narrows in turbulent flow (1.6$\times$ at Ra $=10^6$ to 5--7\% at $10^{10}$).
     \item \textbf{Each family has its use:} \cn{} is the most robust to noisy inputs; \tf{} gives the
           fastest single forecast.
     \item \textbf{Look beyond a single score:} A seemingly reasonable score can conceal implementation errors; An aggregate error can be dominated by a particular phase of the flow. We should examine errors from multiple perspectives.
@@ -317,8 +316,8 @@ a coarse numerical solver is far more accurate; networks pay off for turbulent f
   \begin{center}{\color{ucib}\Large\bfseries Thank you. Questions?}\end{center}
 \end{frame}
 \note{(35 s) To sum up. First, with the attention corrected, AViT is the strongest model at both data sizes and both
-budgets: most accurate, most stable, best on every field, the spectrum and heat transport, with the least memory;
-only in strongly turbulent flow does its lead shrink. Second, each family has its use: CNextU-Net when inputs are
+budgets: most accurate, most stable, best on every field, the spectrum and heat transport, with the least memory.
+Second, each family has its use: CNextU-Net when inputs are
 noisy, TFNO when a single forecast must be fastest. Third, a good score is not enough: a correct-looking score can
 hide code errors, and an average can be dominated by one phase of the flow. So look at the predictions themselves,
 and report the error for each phase. Thank you.}
@@ -461,10 +460,10 @@ and report the error for each phase. Thank you.}
 % ---------------------------------------------------------------- accuracy in detail (Section 3.2)
 \begin{frame}[label=bk-window]{Backup: one-step error along a trajectory}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      \centering\includegraphics[height=5.6cm]{fig_test_by_window.pdf}
+    \begin{column}{0.6\textwidth}
+      \includegraphics[width=\linewidth]{fig_test_by_window.pdf}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.38\textwidth}
       \footnotesize
       \begin{itemize}
         \item Onset frame $t_{\mathrm{on}}$ per trajectory: kinetic energy reaches 10\% of its late mean (frames 41--78
@@ -477,29 +476,28 @@ and report the error for each phase. Thank you.}
 \end{frame}
 
 \begin{frame}[label=bk-rollouts]{Backup: rollouts and failure horizon}
-  % fig_rollouts: four-hour models only since 2026-12-08 (the final report's Fig. 5)
-  \centering
-  \includegraphics[width=0.8\textwidth]{fig_rollouts.pdf}\par\vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      \scriptsize
-      \setlength{\tabcolsep}{3pt}
+    \begin{column}{0.53\textwidth}
+      \includegraphics[width=\linewidth]{fig_rollouts.pdf}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \footnotesize
+      \setlength{\tabcolsep}{2pt}
       \begin{tabular}{@{}lccc@{}}
         \toprule
-        4\,h: below VRMSE & 1 & 2 & 5 \\
+        4\,h & \multicolumn{3}{c}{share of 525 rollouts} \\
+        & \multicolumn{3}{c}{below VRMSE through step 30} \\
+        & 1 & 2 & 5 \\
         \midrule
         \av & \textbf{92--96\%} & \textbf{98\%} & \textbf{99\%} \\
         \cn & 88--89\% & 92--94\% & 98\% \\
         \tf & 75--77\% & 85--86\% & 91--92\% \\
         released & 77\% & 82\% & 90\% \\
         \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \begin{itemize}\scriptsize
-        \item Share of the 525 rollouts staying below each VRMSE through step 30
+      \end{tabular}\par\vspace{0.2cm}
+      \begin{itemize}
         \item VRMSE 1 = no better than the mean; a realistic but displaced flow scores $\approx\sqrt2$
-        \item After 1\,h \av{} is already most stable (74--76\%); \tf{} at 100\% unstable (23\%)
+        \item After 1\,h \av{} is already most stable (74--76\%); \tf{} at 100\% unstable (23\%, not explained)
       \end{itemize}
     \end{column}
   \end{columns}
@@ -513,7 +511,7 @@ and report the error for each phase. Thank you.}
     \begin{column}{0.36\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Truth on top; 10\% (left) and 100\% (right) data
+        \item Same layout as the main result slide: truth on top, 10\% (left) and 100\% (right) data
         \item The true flow is far finer than any of the three models reproduces
         \item No solver grid, not even the full one, matches AViT here
       \end{itemize}
@@ -618,7 +616,7 @@ on its training windows, because its Fourier layers keep only the coarsest modes
   \begin{itemize}\footnotesize
     \item From Ra $=10^6$ to $10^{10}$ the developed one-step error grows 5--13$\times$ for every model, persistence
           included
-    \item Ranking holds at every Ra, but AViT's lead over CNextU-Net shrinks from 1.6$\times$ to 5--7\%; the
+    \item Ranking holds at every Ra, but AViT's lead over CNextU-Net shrinks from 1.6--1.7$\times$ to 5--6\%; the
           released CNextU-Net is best one step ahead from $10^8$ on
   \end{itemize}
 \end{frame}

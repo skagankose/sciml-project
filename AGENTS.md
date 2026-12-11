@@ -1349,3 +1349,14 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   * Main text ends on page 9 (AI statement), References on page 10; 24 pages, clean build apart from the invisible
     2.5 pt float overrun on page 7.
   * The slides' takeaway still mentions the narrowing lead. Backup: scratchpad `final_acl_before_rayleigh_move.tex`.
+* 2026-12-11: final presentation brought in line with the report's Rayleigh-number move (owner: minimal changes, slides
+  already presented).
+  * Takeaway 1 no longer says AViT's lead narrows in turbulent flow, and neither does its speaker note.
+  * The Rayleigh backup slide now gives the lead as 1.6-1.7x -> 5-6% (seed means, as the report's Appendix E.2).
+  * Committed together with the owner's own uncommitted slide edits:
+    * subtitle "Convolutional, Neural Operator and Attention Models Compared";
+    * "Released (12H/H100)" bullet;
+    * the main-result caption commented out;
+    * new layouts of the trajectory and rollouts backups.
+  * The trajectory backup has an 11.7 pt vertical overflow, which is not visible; the 2.3 pt one on the AViT backup
+    remains. 27 pages.

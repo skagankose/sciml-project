@@ -457,8 +457,8 @@ def main() -> int:
         train_su = {}
         if (out / "sacct_jobs.csv").exists() and not attempts_df.empty:
             jobs = pd.read_csv(out / "sacct_jobs.csv").set_index("job").su
-            for (model, frac), g in runs_df[runs_df.manifest == "train"].groupby(["model", "fraction"]):
-                tasks = attempts_df[attempts_df.run_id.isin(g.run_id)].array_task.dropna()
+            for (model, frac), g in runs_df[runs_df.manifest.isin(figs.CORE_MANIFESTS)].groupby(["model", "fraction"]):
+                tasks = attempts_df[attempts_df.run_id.isin(g.run_id)].array_task.dropna().unique()  # a restart inside a job logs a second attempt under the same task
                 billed = [jobs.get(t, np.nan) for t in tasks]
                 train_su[(model, round(float(frac), 3))] = float(np.nansum(billed)) / max(len(g), 1)
         match = figs.solver_matching(comp, train_su)

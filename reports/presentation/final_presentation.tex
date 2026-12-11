@@ -1,0 +1,703 @@
+% Final presentation, EECS 221 (5-minute talk + 2 minutes of questions).
+% Seven content slides after the title (the last, Takeaways, stays up for questions); backup slides for questions (with a
+% linked index, grouped by the report's sections and appendices) come after the appendix command.
+% Numbers are those of reports/final_acl.tex (test split, seed mean, 4 h budget unless stated).
+%
+% Build (from reports/presentation/):  pdflatex final_presentation.tex   (run twice)
+% Speaker notes (about 5 minutes in all): uncomment the setbeameroption line below to get a
+% slide + notes PDF, or use a presenter tool such as pdfpc.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% \setbeameroption{show notes on second screen=right}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{../figures/final/}{../figures/}}
+\tikzset{fr/.style={draw=white,fill=#1,minimum width=0.62cm,minimum height=0.32cm,inner sep=0}}
+
+% ---------------------------------------------------------------- look
+\definecolor{ucib}{RGB}{0,100,164}     % UCI blue
+\definecolor{ucig}{RGB}{255,210,0}     % UCI gold
+\definecolor{ink}{RGB}{35,35,35}
+\definecolor{muted}{RGB}{110,110,110}
+\definecolor{cnext}{RGB}{40,120,208}   % model colours as in the report's figures
+\definecolor{tfno}{RGB}{238,102,51}
+\definecolor{avit}{RGB}{26,166,122}
+
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ucib}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{structure}{fg=ucib}
+\setbeamercolor{alerted text}{fg=tfno}
+\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\scriptsize$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\textendash}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.35cm}\insertframetitle\par\vspace{2pt}%
+  {\color{ucig}\rule{2.2cm}{2pt}}}
+\setbeamertemplate{footline}{%
+  \hspace*{0.45cm}{\color{muted}\tiny Data--Compute Trade-Offs in Neural Forecasting of Rayleigh--B\'enard Convection}%
+  \hfill{\color{muted}\tiny\insertframenumber}\hspace*{0.45cm}\vspace*{0.25cm}}
+\setlength{\leftmargini}{1.1em}
+
+\newcommand{\M}[2]{\textcolor{#1}{\textbf{#2}}}   % model name in its figure colour
+\newcommand{\cn}{\M{cnext}{CNextU-Net}}
+\newcommand{\tf}{\M{tfno}{TFNO}}
+\newcommand{\av}{\M{avit}{AViT}}
+\newcommand{\keybox}[1]{%
+  \begin{beamercolorbox}[sep=6pt,rounded=false]{keybox}#1\end{beamercolorbox}}
+\setbeamercolor{keybox}{bg=ucib!8,fg=ink}
+
+% The three buoyancy panels of fig_avit_fix (Ra = 1e8, step 30, 100% data) are cropped one by one (trim in bp:
+% left bottom right top) and stacked, so each is shown at about half the slide width; labels are drawn on the image.
+% Used on the "What did not work" slide and the AViT backup slide.
+\newcommand{\avitpanel}[2]{%
+  \begin{tikzpicture}%
+    \node[inner sep=0,anchor=south west] (img) at (0,0)
+      {\includegraphics[width=0.93\linewidth,trim=#1,clip]{fig_avit_fix.pdf}};%
+    \node[anchor=north west,fill=white,fill opacity=0.85,text opacity=1,font=\scriptsize\bfseries,
+          inner sep=2pt] at (img.north west) {#2};%
+  \end{tikzpicture}}
+
+\title{Data--Compute Trade-offs in Neural Forecasting\\of Rayleigh--B\'enard Convection}
+\subtitle{Convolutional, Spectral and Attention Models Compared}
+\author{Suha Kagan Kose}
+\institute{EECS 221: Machine Learning for Science}
+\date{Final Presentation \textperiodcentered{} December 2026}
+
+\begin{document}
+
+% ================================================================ 0. Title  (~5 s)
+{
+\setbeamertemplate{footline}{}
+\begin{frame}
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[height=1.5cm]{uci_logo.png}\par\vspace{0.55cm}
+  {\color{ucib}\Large\bfseries\inserttitle\par}\vspace{0.25cm}
+  {\large\insertsubtitle\par}\vspace{0.2cm}
+  {\color{ucig}\rule{3cm}{2pt}}\par\vspace{0.45cm}
+  {\insertauthor\par}\vspace{0.1cm}
+  {\small\color{muted}\insertinstitute\par\insertdate\par}
+\end{frame}
+}
+\note{(5 s) Hello, I am Suha. My project compares three kinds of neural networks for forecasting convection when
+data and GPU time are limited.}
+
+% ================================================================ 1. Question and system  (~50 s)
+\begin{frame}{The Question and System}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.41\textwidth}
+      \textbf{Rayleigh--B\'enard Convection}
+      \begin{itemize}\small
+        \item Fluid heated from below, cooled from above
+        % \item Hot plumes rise, cold plumes sink
+        \item Classic model of convection in the atmosphere, oceans and stars
+        \item Higher Rayleigh number Ra: finer, more turbulent flow, costlier to simulate
+      \end{itemize}
+      \vspace{0.1cm}
+      \keybox{\small\textbf{Question.} With limited data and compute, which network family forecasts the flow best:
+        convolutional, spectral or attention?}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth]{fig_system.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{(50 s) Rayleigh-B\'enard convection is a layer of fluid heated from below and cooled from above. Warm fluid
+rises in plumes, cold fluid sinks. The Rayleigh number sets how strong the forcing is: at ten to the eight we see a
+few broad plumes, at ten to the ten fine turbulent structures. It is the textbook model of buoyancy-driven
+convection, the process behind weather, ocean circulation and heat transport in stars, and simulating it at high Rayleigh number is expensive, which is why people try neural surrogates.
+Benchmarks usually train these networks on all the data for a long time. My question is the practical one: with
+10 or 100 percent of the data and one or four GPU-hours, which family should you pick, a convolutional U-Net, a
+Fourier neural operator, or a vision transformer?}
+
+% ================================================================ 2. Data and method  (~60 s)
+\begin{frame}{Data and Method}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \textbf{Data:} The Well, Rayleigh--B\'enard
+      \begin{itemize}\footnotesize
+        \item 1,750 simulations and 200 frames each
+        \item $512\times128$ grid, 4 fields: buoyancy (temperature) $b$, pressure $p$, velocity $(u, w)$
+        \item Split 1,400 / 175 / 175; train on 10\% or 100\%
+      \end{itemize}
+      \vspace{0.15cm}
+      \textbf{Task:} 4 frames $\rightarrow$ next frame\\[4pt]
+      \begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=4pt]}]
+        \foreach \i/\c in {0/tfno!55!black,1/tfno!65!black,2/tfno!75!black,3/tfno!85!black}
+          \node[fr=\c] (f\i) at (\i*0.22,-\i*0.12) {};
+        \node[draw=ucib,fill=ucib!10,rounded corners=2pt,font=\scriptsize,minimum height=0.55cm,
+              right=0.55cm of f1] (m) {network};
+        \node[fr=tfno, right=0.5cm of m] (o) {};
+        \draw[->,thick,ucib] ($(f3.east)+(0.02,0.1)$) -- (m.west);
+        \draw[->,thick,ucib] (m) -- (o);
+        \draw[->,thick,muted] (o.south) |- ++(-1.5,-0.45) -| (f3.south);
+        \node[font=\tiny,text=muted,anchor=north] at ($(m.south)+(0,-0.42)$) {feed back: 30-step rollout};
+        \node[font=\tiny,text=muted,above=0pt of o] {$t{+}1$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \textbf{Models:} The Well's code, from scratch\\[3pt]
+      {\footnotesize
+      \begin{tabular}{@{}llr@{}}
+        \toprule
+        \cn & convolutional U-Net & 18.6M \\
+        \tf & Fourier neural operator & 19.3M \\
+        \av & axial-attention transformer & 18.6M \\
+        \bottomrule
+      \end{tabular}}
+      \begin{itemize}\footnotesize
+        \item 12 runs: 3 models $\times$ 2 data sizes $\times$ 2 seeds, one recipe; scored after 1\,h and 4\,h on
+              one A100
+        \item Metric: VRMSE (error $\div$ spread of true field); onset and developed flow scored apart
+        \item Baselines: persistence (copy last frame); released CNextU-Net; numerical solver
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{(60 s) The data is the Rayleigh-B\'enard set of The Well benchmark: 1,750 simulations over 35 regimes, each 200
+frames of four fields, buoyancy, which is the temperature, pressure and the two velocity components, on a 512 by 128 grid. The task: from four frames, predict the next; longer forecasts feed
+predictions back in. I train The Well's own implementations of three families, all about 19 million parameters, from
+scratch with one recipe: three models, two data sizes, two seeds, twelve runs, each scored after one and four
+GPU-hours. The metric is VRMSE, the error relative to the spread of the true field, with the onset phase scored
+separately. Baselines: copying the last frame; The Well's released CNextU-Net, whose published score our pipeline
+reproduces; and the numerical solver.}
+
+% ================================================================ 2b. How the models were evaluated  (~20 s)
+% A 3 x 2 grid of the report's figures, one per analysis; each thumbnail links to its backup slide, and the last line
+% links the analyses shown without a figure.
+\newcommand{\anatile}[4]{%  backup label, figure, name, what it asks
+  \begin{minipage}[t]{0.31\textwidth}\centering
+    \hyperlink{#1}{\parbox[c][2.1cm][c]{\linewidth}{\centering
+      \includegraphics[width=\linewidth,height=2.1cm,keepaspectratio]{#2}}}\par\vspace{2pt}
+    {\scriptsize\bfseries\hyperlink{#1}{\color{ucib}#3}\par}
+    {\tiny\color{muted}#4\par}
+  \end{minipage}}
+\begin{frame}{Evaluated from Many Angles}
+  \anatile{bk-rollouts}{fig_rollouts.pdf}{30-step rollouts}{error growth, failure horizon}\hfill
+  \anatile{bk-rayleigh}{fig_by_rayleigh.pdf}{By Rayleigh number}{gentle to turbulent flow}\hfill
+  \anatile{bk-spectra}{fig_spectra.pdf}{Energy spectrum}{detail at each scale}
+  \par\vspace{0.25cm}
+  \anatile{bk-nusselt}{fig_nusselt.pdf}{Heat transport}{Nusselt number vs the truth}\hfill
+  \anatile{bk-noise}{fig_noise.pdf}{Noisy inputs}{error growth with input noise}\hfill
+  \anatile{bk-solver}{fig_solver.pdf}{Numerical solver}{grid needed to match each model}
+  \par\vspace{0.2cm}
+  {\tiny\color{muted}Also: \hyperlink{bk-window}{\color{ucib}along a trajectory} \textperiodcentered{}
+  \hyperlink{bk-onset}{\color{ucib}around onset} \textperiodcentered{}
+  \hyperlink{bk-fields}{\color{ucib}per field} \textperiodcentered{}
+  \hyperlink{bk-acccost}{\color{ucib}accuracy vs cost} \textperiodcentered{}
+  \hyperlink{bk-cost}{\color{ucib}cost to train, use} \textperiodcentered{}
+  \hyperlink{bk-time}{\color{ucib}time vs data} \textperiodcentered{}
+  \hyperlink{bk-scaling}{\color{ucib}what limits each model} \textperiodcentered{}
+  \hyperlink{bk-pipeline}{\color{ucib}pipeline check}}
+\end{frame}
+\note{(20 s) Beyond a single error number, every model is evaluated from many angles: over 30-step rollouts and
+across Rayleigh numbers, and for physics, robustness and cost: the energy spectrum, heat transport, noisy inputs, and
+the grid a numerical solver needs to match it. The details are in the backup slides; the next slides give the main results.}
+
+% ================================================================ 3. Main result: accuracy  (~60 s)
+\begin{frame}{Main Result: AViT is the Most Accurate and Most Stable}
+  % Left: fig_pres_accuracy (test VRMSE in developed flow, 100% data, 4 h, seed mean; 1 step and 30 steps from frame 80).
+  % Right: fig_pres_snapshots (buoyancy after 30 steps from frame 80, Ra = 1e8, Pr = 1, 100% data, 4 h, seed 0).
+  % Both drawn at their printed size by scripts/final_figures.py.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      {\centering\small\bfseries\color{ucib}Error over a 30-step forecast\par}\vspace{3pt}
+      \includegraphics[width=\linewidth]{fig_pres_accuracy.pdf}\par\vspace{1pt}
+      {\tiny\color{muted}Test VRMSE, developed flow, 100\% data, 4\,h; log scale\par}
+      \vspace{2pt}
+      \keybox{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+        \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+          \item \av{}: best at every data size and budget
+          \item \tf{}: blurs the plumes (coarse modes)
+          \item Released: best at 1 step, drifts more
+        \end{itemize}\end{minipage}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      % centred over the image panels, which span 0.23-0.99 of fig_pres_snapshots' width (names on the left)
+      {\small\bfseries\color{ucib}\hspace*{0.230\linewidth}\makebox[0.757\linewidth][c]{Buoyancy after 30 steps}\par}
+      \vspace{3pt}
+      \includegraphics[width=\linewidth]{fig_pres_snapshots.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{(60 s) The chart on the left shows test error in developed convection after four hours on all the data. AViT, the attention
+model, is the most accurate one step ahead, 0.043 against 0.049 for the U-Net and 0.107 for the Fourier operator, and
+the gap grows over 30 steps: 0.34 against 0.52 and 0.57. The pictures on the right show why: after 30 steps AViT keeps the plumes
+in place, CNextU-Net slightly displaces them, and TFNO smears them out. The same ranking holds at 10 percent data and
+after one hour. The released checkpoint, trained three times longer, still wins one step ahead but drifts more over
+long forecasts. Note that this is AViT after a bug fix.}
+
+% ================================================================ 3b. Where CNextU-Net and TFNO are useful  (~35 s)
+% Report: Table 5 (choice by use case), Appendices E.5 (heat transport), E.6 (noise), E.7 (cost).
+\begin{frame}{CNextU-Net and TFNO Usecases}
+  % fig_pres_noise / fig_pres_time: one-step error increase in developed flow at input noise sigma = 0.2, and time for a 30-step
+  % forecast at batch 1 on one A100; 100% data, 4 h (scripts/final_figures.py presentation_noise_time).
+  \centering
+  \includegraphics[width=2.25in]{fig_pres_noise.pdf}\hspace{1.4cm}\includegraphics[width=2.25in]{fig_pres_time.pdf}\par
+  {\tiny\color{muted} Lower is better. 100\% data, 4\,h. Left: one-step error in developed flow, input noise
+  $\sigma=0.2$. Right: one A100, batch 1.}\par
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \keybox{\begin{minipage}{\dimexpr\linewidth-12pt\relax}\cn{}: \textbf{the robust choice}
+        \begin{itemize}\small
+          \item Least affected by noisy inputs
+          \item Slowest, most training memory
+        \end{itemize}\end{minipage}}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \keybox{\begin{minipage}{\dimexpr\linewidth-12pt\relax}\tf{}: \textbf{the fast choice}
+        \begin{itemize}\small
+          \item Fastest single forecast
+          \item Least accurate, too smooth
+        \end{itemize}\end{minipage}}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{(35 s) AViT is the strongest overall, but the other two each have a use. CNextU-Net is second in accuracy and
+the most robust to noisy inputs: with noise of 0.2 its error grows by half, AViT's by three quarters, so with noisy
+data the two end up level. Its price is the slowest inference and the most training memory. TFNO is the fast one: a
+30-step forecast takes about 134 milliseconds. Its price is
+accuracy: it is the least accurate model, and its forecasts are too smooth, because its Fourier layers keep only the
+coarse modes.}
+
+% ================================================================ 5. What did not work  (~60 s)
+\begin{frame}{Unexpected Findings and Practical Lessons}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \avitpanel{31.1 202.0 333.4 9.2}{True flow, step 30}\\[2pt]
+      \avitpanel{186.9 202.0 177.7 9.2}{\textcolor{tfno}{AViT as released}: 16-px stripes}\\[2pt]
+      \avitpanel{342.2 202.0 22.3 9.2}{\textcolor{avit}{AViT, one-line fix}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}\footnotesize
+        \item \textbf{Bugs in the benchmark code.} AViT attended along one axis only (left); (Rollouts 61\%\,$\rightarrow$\,96\%). The released TFNO was trained without its
+              Fourier layers.\\
+            \underline{A matching score $\neq$ Code is correct.}
+        \item \textbf{Onset:} runs start from a nearly still fluid; convection takes 40--80 frames to develop.
+              Copying the last frame beats every model there; these windows dominate means.\\
+              \underline{Report onset and developed flow apart.}
+        \item \textbf{Solver wins on gentle flow:} at Ra $=10^6$ a coarse grid is 99$\times$ more accurate.\\
+              \underline{Networks pay off only for turbulent flows.}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{(60 s) Several things did not work. First, the benchmark code had bugs. The Well's two-dimensional AViT only lets
+patches talk vertically, so its predictions break into 16-pixel stripes, the middle image. One line fixed it and made it
+the best model; I reported it upstream. The released TFNO was also trained without its Fourier layers, yet matched
+the paper's number. Lesson: a matching score does not prove the code right; look at the predictions. Second, onset:
+every simulation starts from a nearly still fluid, and convection takes 40 to 80 frames to develop. While little
+moves, copying the last frame beats every model, and because the relative error is so large there, these windows
+dominate any average over all windows. So I report onset and developed convection separately. Finally, for gentle flow
+a coarse numerical solver is far more accurate; networks pay off for turbulent flow.}
+
+% ================================================================ 6. Takeaways  (~35 s; shown during questions)
+% Follows the report's abstract findings (1)-(4) and Section 3.3 (Table 5).
+\begin{frame}{Takeaways}
+  \begin{enumerate}\small
+    % \item \textbf{Check the benchmark code:} The Well's 2-D \av{} attends along one axis only, and its released
+    %       \tf{} was trained without its Fourier layers, yet still reproduces the published score.
+    \item \textbf{\av{} is the strongest model} at both data sizes and budgets: most accurate and stable,
+          best on every field, the energy spectrum and heat transport (median error 5--7\%), least peak training memory.
+          Its lead narrows in turbulent flow (1.6$\times$ at Ra $=10^6$ to 5--7\% at $10^{10}$).
+    \item \textbf{Each family has its use:} \cn{} is the most robust to noisy inputs; \tf{} gives the
+          fastest single forecast.
+    \item \textbf{Look beyond a single score:} A seemingly reasonable score can conceal implementation errors; An aggregate error can be dominated by a particular phase of the flow. We should examine errors from multiple perspectives.
+
+  \end{enumerate}
+  \vspace{0.05cm}
+  {\small\color{muted} 12 core runs + extensions: 172.5 GPU-hours on UCI HPC3.}
+  \begin{center}{\color{ucib}\Large\bfseries Thank you. Questions?}\end{center}
+\end{frame}
+\note{(35 s) To sum up. First, with the attention corrected, AViT is the strongest model at both data sizes and both
+budgets: most accurate, most stable, best on every field, the spectrum and heat transport, with the least memory;
+only in strongly turbulent flow does its lead shrink. Second, each family has its use: CNextU-Net when inputs are
+noisy, TFNO when a single forecast must be fastest. Third, a good score is not enough: a correct-looking score can
+hide code errors, and an average can be dominated by one phase of the flow. So look at the predictions themselves,
+and report the error for each phase. Thank you.}
+
+% ================================================================ Backup slides (questions only)
+% Not part of the 5-minute talk. The index slide links to every backup slide; each backup slide links back.
+\appendix
+\setbeamertemplate{footline}{%
+  \hspace*{0.45cm}{\color{muted}\tiny Backup \textperiodcentered{} \hyperlink{bk-index}{\color{ucib}back to index}}%
+  \hfill{\color{muted}\tiny\insertframenumber}\hspace*{0.45cm}\vspace*{0.25cm}}
+\newcommand{\bk}[2]{\item \hyperlink{#1}{\color{ucib}#2}}
+
+% Index: one box per group, with the report section it backs; every entry links to its slide.
+\newcommand{\bkbox}[4]{%  title, report section, body height, body (itemize)
+  {\small\bfseries\color{ucib}#1\par}\vspace{2pt}%
+  {\color{ucig}\hrule height 1pt}\vspace{3pt}%
+  {\scriptsize\color{muted}Report: #2\par}%
+  \begin{minipage}[t][#3][t]{\linewidth}#4\end{minipage}}
+\newenvironment{bklist}{\setlength{\leftmargini}{0.9em}\begin{itemize}\footnotesize\setlength{\itemsep}{1.5pt}}{\end{itemize}}
+
+\begin{frame}[label=bk-index]{Backup slides}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \bkbox{Validation}{Sec.~3.1, App.~B}{1.85cm}{\begin{bklist}
+        \bk{bk-pipeline}{Pipeline check}
+        \bk{bk-released}{Released models rolled out}
+        \bk{bk-avit}{AViT: released vs fixed}
+      \end{bklist}}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \bkbox{Accuracy in Detail}{Sec.~3.2}{1.85cm}{\begin{bklist}
+        \bk{bk-window}{Error along a trajectory}
+        \bk{bk-rollouts}{Rollouts, failure horizon}
+        \bk{bk-ra10}{Flow at Ra $=10^{10}$}
+      \end{bklist}}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \bkbox{Training and Studies}{App.~C, F, G}{1.85cm}{\begin{bklist}
+        \bk{bk-curves}{Training curves}
+        \bk{bk-time}{Training time vs data}
+        \bk{bk-scaling}{What limits each model}
+        \bk{bk-solver}{Numerical-solver baseline}
+      \end{bklist}}
+    \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \bkbox{Additional Measures}{App.~E}{1.55cm}{\vspace{-4pt}%
+    \begin{minipage}[t]{0.47\linewidth}\begin{bklist}
+      \bk{bk-fields}{Error per field}
+      \bk{bk-rayleigh}{Error by Rayleigh number}
+      \bk{bk-onset}{Error around each trajectory's onset}
+      \bk{bk-spectra}{Kinetic-energy spectrum}
+    \end{bklist}\end{minipage}\hfill
+    \begin{minipage}[t]{0.47\linewidth}\begin{bklist}
+      \bk{bk-nusselt}{Heat transport (Nusselt number)}
+      \bk{bk-noise}{Robustness to input noise}
+      \bk{bk-acccost}{Accuracy against cost}
+      \bk{bk-cost}{Cost to train and to use}
+    \end{bklist}\end{minipage}}
+\end{frame}
+
+% ---------------------------------------------------------------- validation (Section 3.1, Appendix B)
+\begin{frame}[label=bk-pipeline]{Backup: pipeline check against the released checkpoints}
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_released_by_window.pdf}\par\vspace{0.15cm}
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Paper-protocol one-step VRMSE (test) & ours, released weights & published \\
+    \midrule
+    CNextU-Net & 0.6688 & 0.6699 \\
+    TFNO (paper-era forward, no Fourier layers) & 0.6634 & 0.6566 \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.1cm}
+  Onset windows (shaded) give 96\% of the released CNextU-Net's all-window mean.
+\end{frame}
+
+\begin{frame}[label=bk-released]{Backup: The Well's released checkpoints rolled out}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig_released_snapshots_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080.pdf}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Ra $=10^8$, rollout from frame 80
+        \item Released TFNO was trained without its Fourier layers: a per-pixel network that cannot move plumes
+        \item One step ahead it is about persistence (buoyancy 0.28 vs 0.31); patchy by step 12; worse than
+              persistence at step 30
+        \item Fixed upstream in 2025, but never retrained; our TFNO uses the fixed code
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=bk-avit]{Backup: AViT as released vs corrected}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \avitpanel{31.1 202.0 333.4 9.2}{True flow, step 30}\\[2pt]
+      \avitpanel{186.9 202.0 177.7 9.2}{\textcolor{tfno}{AViT as released}: vertical seams every 16 px}\\[2pt]
+      \avitpanel{342.2 202.0 22.3 9.2}{\textcolor{avit}{AViT, attention corrected}}\\[1pt]
+      \centering
+      \includegraphics[width=0.58\linewidth,trim=162.3 170.5 171.8 58.9,clip]{fig_avit_fix.pdf}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      {\scriptsize\color{muted} Left: Ra $=10^8$, 30 steps from frame 80}\par\vspace{0.1cm}
+      \footnotesize
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular}{@{}lc@{}}
+        \toprule
+        100\% data, 4\,h & released $\rightarrow$ corrected \\
+        \midrule
+        1 step, developed & 0.064 $\rightarrow$ \textbf{0.043} \\
+        30 steps, frame 80 & 0.83 $\rightarrow$ \textbf{0.34} \\
+        rollouts $<$ VRMSE 1 & 61\% $\rightarrow$ \textbf{96\%} \\
+        Nusselt $|$error$|$ & 25\% $\rightarrow$ \textbf{5\%} \\
+        noise $\sigma=0.2$, $\times$ & 4.27 $\rightarrow$ \textbf{1.74} \\
+        \bottomrule
+      \end{tabular}\par\vspace{0.25cm}
+      \begin{itemize}
+        \item The 2-D code's second attention pass used the wrong axis, so each 16-px strip is predicted from
+              itself
+        \item Same parameters, one-line fix; reported upstream (\#111, PR \#112)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- training (Appendix C)
+\begin{frame}[label=bk-curves]{Backup: training curves (100\% data)}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_training_f100.pdf}\par\vspace{0.15cm}
+  \begin{itemize}\footnotesize
+    \item Same recipe for all: AdamW, warm-up to $10^{-3}$ (equal-budget search), cosine decay over 4\,h of active GPU
+          time, batch 64, fp32
+    \item AViT reaches the lowest validation error; TFNO's loss levels off after about 1.5\,h
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- accuracy in detail (Section 3.2)
+\begin{frame}[label=bk-window]{Backup: one-step error along a trajectory}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering\includegraphics[height=5.6cm]{fig_test_by_window.pdf}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Onset frame $t_{\mathrm{on}}$ per trajectory: kinetic energy reaches 10\% of its late mean (frames 41--78
+              on test)
+        \item Onset errors are 4--7$\times$ the developed ones and dominate any all-window mean
+        \item Persistence wins over onset (0.116 vs 0.22--0.45) but is 2--5$\times$ worse in developed flow (0.229)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=bk-rollouts]{Backup: rollouts and failure horizon}
+  % fig_rollouts: four-hour models only since 2026-12-08 (the final report's Fig. 5)
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_rollouts.pdf}\par\vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        4\,h: below VRMSE & 1 & 2 & 5 \\
+        \midrule
+        \av & \textbf{92--96\%} & \textbf{98\%} & \textbf{99\%} \\
+        \cn & 88--89\% & 92--94\% & 98\% \\
+        \tf & 75--77\% & 85--86\% & 91--92\% \\
+        released & 77\% & 82\% & 90\% \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\scriptsize
+        \item Share of the 525 rollouts staying below each VRMSE through step 30
+        \item VRMSE 1 = no better than the mean; a realistic but displaced flow scores $\approx\sqrt2$
+        \item After 1\,h \av{} is already most stable (74--76\%); \tf{} at 100\% unstable (23\%)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=bk-ra10]{Backup: flow at Ra $=10^{10}$, 30 steps ahead}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig_snapshots_fractions_buoyancy_step30_rayleigh_benard_Rayleigh_1e10_Prandtl_1__0__s080.pdf}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Truth on top; 10\% (left) and 100\% (right) data
+        \item The true flow is far finer than any of the three models reproduces
+        \item No solver grid, not even the full one, matches AViT here
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- separate studies (Appendices F, G)
+\begin{frame}[label=bk-solver]{Backup: numerical solver (Dedalus) against AViT}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{fig_solver.pdf}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Restarted from the models' last input frame; 6 grids ($512\times128$ to $64\times16$); 3 regimes,
+              10 rollouts each
+        \item Ra $10^6$: $128\times32$ matches; 15.7\,s vs 0.17\,s per forecast; break-even $\sim$73,000
+              forecasts
+        \item Ra $10^8$: only $512\times128$ matches; 510\,s; break-even $\sim$1,500
+        \item Ra $10^{10}$: no grid matches AViT (limited by our solver's time step)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=bk-time]{Backup: training time matters more than data}
+  \centering
+  \includegraphics[height=4.6cm]{fig_pres_time_vs_data.pdf}\hspace{1.2cm}
+  \includegraphics[height=4.6cm]{fig_pres_val_train.pdf}\par\vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}\footnotesize
+        \item \textbf{10$\times$ data:} one step $-4$ to $-7$\%
+        \item \textbf{4\,h vs 1\,h:} one step $-56$ to $-81$\%
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}\footnotesize
+        \item \av{}, \cn{}: limited by training time, not data
+        \item \tf{}: high loss even on training data (coarse Fourier modes)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+% Left: one-step VRMSE over all windows (seed means, outputs/findings/fraction_comparison.csv); right: the report's Fig. 13b
+% (validation against training loss) alone, drawn by the same code. In developed convection alone (the report's headline): data -3 to -5%, time up to -35%.
+\note{(50 s) Where should a limited budget go? On the left, one-step error against training data; solid is four
+hours, dashed one hour. The solid lines are nearly flat: ten times more data lowers the error by only four to seven
+percent, while four hours instead of one lowers it by more than half. On the right, validation against training loss at the end of each
+run. AViT and the U-Net fit the windows they have seen and keep improving with more training, so they are limited
+by training time, not data. TFNO's loss is high even
+on its training windows, because its Fourier layers keep only the coarsest modes.}
+
+\begin{frame}[label=bk-scaling]{Backup: what limits each model}
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig_scaling.pdf}\par\vspace{0.1cm}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccl@{}}
+    \toprule
+    & 10$\times$ data & 1\,h $\rightarrow$ 4\,h & validation / training & capped by \\
+    & (same training) & (same data) & loss, 10\% / 100\% & \\
+    \midrule
+    \cn & $-8$\% & $-50$ / $-53$\% & 1.47 / 1.21 & training time \\
+    \tf & $-5$\% & $-27$ / $-23$\% & 1.13 / 1.06 & capacity (Fourier truncation) \\
+    \av & $-12$\% & $-33$ / $-45$\% & 1.45 / 1.16 & training time \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.05cm}
+  {\tiny\color{muted} Change in validation loss (normalised MSE), one factor changed at a time; no scaling law fitted}
+\end{frame}
+
+% ---------------------------------------------------------------- additional measures (Appendix E)
+\begin{frame}[label=bk-fields]{Backup: error per field}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    100\% data, 4\,h & \multicolumn{4}{c}{one step, developed} & \multicolumn{4}{c}{one step, onset} \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-9}
+    & $b$ & $p$ & $u$ & $w$ & $b$ & $p$ & $u$ & $w$ \\
+    \midrule
+    \cn & 0.095 & 0.022 & 0.037 & 0.042 & 0.029 & 0.011 & 0.786 & 0.588 \\
+    \tf & 0.171 & 0.052 & 0.093 & 0.114 & 0.038 & 0.015 & 0.993 & 0.761 \\
+    \av & \textbf{0.087} & \textbf{0.017} & \textbf{0.031} & \textbf{0.035} & \textbf{0.025} & \textbf{0.006} & 0.479 & 0.381 \\
+    \midrule
+    released CNextU-Net & 0.071 & 0.020 & 0.029 & 0.033 & 0.021 & 0.011 & 1.404 & 1.497 \\
+    persistence & 0.278 & 0.124 & 0.248 & 0.267 & 0.058 & 0.014 & \textbf{0.197} & \textbf{0.195} \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.3cm}
+  \begin{itemize}\footnotesize
+    \item Buoyancy $b$ is the hardest field in developed flow; more data helps $p$, $u$, $w$ by 4--15\%, not $b$
+    \item Onset errors come from velocity, whose near-zero spread magnifies them; on buoyancy every model beats
+          persistence even during onset
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-rayleigh]{Backup: error by Rayleigh number}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_by_rayleigh.pdf}\par\vspace{0.15cm}
+  \begin{itemize}\footnotesize
+    \item From Ra $=10^6$ to $10^{10}$ the developed one-step error grows 5--13$\times$ for every model, persistence
+          included
+    \item Ranking holds at every Ra, but AViT's lead over CNextU-Net shrinks from 1.6$\times$ to 5--7\%; the
+          released CNextU-Net is best one step ahead from $10^8$ on
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-onset]{Backup: error around each trajectory's onset}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig_onset_aligned.pdf}\par\vspace{0.15cm}
+  \begin{itemize}\footnotesize
+    \item Aligned at $t_{\mathrm{on}}$, the five Rayleigh numbers line up: CNextU-Net's onset error ends 9--22 frames before
+          $t_{\mathrm{on}}$
+    \item Every model beats persistence from 17--24 frames before $t_{\mathrm{on}}$; persistence wins only the
+          nearly still frames. The error rises again just after onset (peak +32--42\%)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-spectra]{Backup: kinetic-energy spectrum}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_spectra.pdf}\par\vspace{0.15cm}
+  \begin{itemize}\footnotesize
+    \item $E(k_x)$ along the periodic $x$ axis; predicted / true per wavenumber, 1 is exact
+    \item All models put too much energy at the finest scales ($k_x>100$), typical of MSE training. AViT follows the
+          true spectrum best; TFNO is too smooth from $k_x\approx25$ (its Fourier layers keep $|k_x|\le12.6$)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-nusselt]{Backup: heat transport (Nusselt number)}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig_nusselt.pdf}\par\vspace{0.1cm}
+  \begin{itemize}\footnotesize
+    \item Nu $=1+\sqrt{\mathrm{Ra\,Pr}}\,\langle w\,b\rangle$, averaged over each 30-step rollout from developed flow
+    \item Median $|$error$|$ at 4\,h: \av{} 5--7\%, \tf{} 20--21\%, \cn{} 49\%; released CNextU-Net +108\% (drifts from
+          $-4$\% at step 1 to +201\% at step 30): a low one-step error does not guarantee the right physics
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-noise]{Backup: robustness to input noise}
+  \centering
+  \includegraphics[width=0.84\textwidth]{fig_noise.pdf}\par\vspace{0.1cm}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lccc|c@{}}
+    \toprule
+    $\sigma=0.2$, one step, developed & \cn & \tf & \av & persistence \\
+    \midrule
+    error relative to clean inputs & \textbf{1.46--1.47} & 1.57--1.62 & 1.68--1.74 & 1.56 \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.1cm}
+  Gaussian noise added to the 4 input frames. AViT is still the most accurate up to $\sigma=0.10$, level with
+  CNextU-Net at 0.20.
+\end{frame}
+
+\begin{frame}[label=bk-acccost]{Backup: accuracy against cost}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_accuracy_cost.pdf}\par\vspace{0.15cm}
+  \begin{itemize}\footnotesize
+    \item (a) Error falls with training time; (b) GPU time each run held, including data waits; (c) error after
+          30 steps against inference time
+    \item AViT is the most accurate and the second fastest single forecast (167--170\,ms per 30 steps)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=bk-cost]{Backup: cost to train and to use}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & steps & training memory & GPU time held & 30-step forecast & per sample \\
+    & in 4\,h & (batch 64) & 10\% / 100\% & (batch 1) & (batch 64) \\
+    \midrule
+    \cn & 12,100 & 60.9\,GB & 5.2--6.0 / 4.4--4.6\,h & 248\,ms & 6.74\,ms \\
+    \tf & 26,300 & 48.7\,GB & 6.9--7.1 / 5.5--5.8\,h & \textbf{133--135\,ms} & 3.15\,ms \\
+    \av & \textbf{73,200} & \textbf{9.0\,GB} & 6.4 / 5.0--5.2\,h & 167--170\,ms & \textbf{$\approx$0.9\,ms} \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.3cm}
+  \begin{itemize}\footnotesize
+    \item One A100 80\,GB, fp32 (TFNO's FFT fails in bf16). 100\% runs held less time: data copied to the node's disk.
+    \item AViT reads $\sim$330 samples/s; the shared storage delivers $\sim$98, so its data must sit on the node.
+    \item Whole project: 172.5 GPU-hours, 6,156 service units.
+  \end{itemize}
+\end{frame}
+
+\end{document}

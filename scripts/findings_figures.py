@@ -871,17 +871,18 @@ def solver_comparison(runs: pd.DataFrame, outputs: Path, label: str = "4h") -> p
 def solver_matching(comp: pd.DataFrame, train_su: dict[tuple[str, float], float]) -> pd.DataFrame:
     """Per Rayleigh number and target model: the coarsest grid at or below the target's VRMSE at steps 1, 10, 30.
 
-    The rule was fixed before the solver ran (docs/final_plan.md WP6, D29). The main target is our CNextU-Net at
-    100% / 4 h; the 10% one and the released checkpoint are shown too. Cost per rollout in SU equivalents (1 per
-    core-hour; 32 per GPU-hour); break-even: the number of rollouts after which training plus inference costs less
-    than the solver at its matching grid.
+    The rule was fixed before the solver ran (docs/final_plan.md WP6, D29), with our CNextU-Net at 100% / 4 h as the
+    target; after AViT's attention was corrected (D32) the same rule is applied to all three families at both
+    fractions, with the corrected AViT as the main target, and to the released checkpoint. Cost per rollout in SU
+    equivalents (1 per core-hour; 32 per GPU-hour); break-even: the number of rollouts after which training plus
+    inference costs less than the solver at its matching grid.
     """
     if comp.empty:
         return pd.DataFrame()
     grids = comp[comp.kind == "solver"].copy()
     grids["cells"] = grids.grid.map(lambda g: int(g.split("x")[0]) * int(g.split("x")[1]))
-    targets = [("CNextU-Net 100% 4h", ("cnext_unet", 1.0)), ("CNextU-Net 10% 4h", ("cnext_unet", 0.1)),
-               ("Released CNextU-Net", None)]
+    targets = [(f"{STYLE[m]['label']} {f:.0%} 4h", (m, f)) for f in (1.0, 0.1)
+               for m in ("avit_fixed", "cnext_unet", "tfno")] + [("Released CNextU-Net", None)]
     rows = []
     for ra in sorted(grids.rayleigh.unique()):
         for name, key in targets:

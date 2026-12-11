@@ -2166,3 +2166,332 @@ Kaplan 2020, Hoffmann 2022, Muennighoff 2023, Porian 2024 (arXiv pages checked 2
   * `abstract.tex` builds.
 * Dated notes above that name the old paths (`reports/midproject.tex`, `reports/figures/`) describe the layout at the
   time.
+
+## 22. Final report shortened: main body 22 → 16 pages (owner, 2026-12-01)
+
+* Owner: the main text was too long; move material to appendices, keep every figure and table, keep the flow and the
+  methods readable. Nothing was deleted except repetitions; every number cut from the main text now sits in an
+  appendix. Backup of the previous source and PDF: the session scratchpad (`final_acl_before_shortening.*`).
+* Main-body prose 8,179 → 5,399 words (−34%); appendix prose 2,724 → 5,426. Main body plus references now end on
+  page 16 (were 22); 34 pages in all (were 33), clean build (no overfull lines or undefined references).
+* Structure: the old Section 3 "Training Setup and Budgets" is folded into Section 1's Training paragraph (search,
+  batch/precision and data-copy details to Appendix J, Recipe), so the main body has 11 sections. Three new appendices:
+  G "Numerical-Solver Details", H "Uncertainty Quantification Details", I "Scaling-Law Details".
+* Floats moved to appendices: `tab:headline` (Metric details), `fig:curves` (Recipe), `tab:compute` and `fig:time`
+  (Resource accounting), `tab:conformal`, `tab:uqcond`, `fig:uqrel` (UQ details). `tab:resources` stays in Section 4.
+* Repetitions removed: the 1 h → 4 h gains (were stated three times; now once, in "Ten times more data"), the two code
+  errors (Models paragraph only; the model-table caption is one sentence), the solver motivation (Section 5 only), the
+  ensemble's "30% narrower" intervals (once per place), the overlapping model-size items of Future Work (merged).
+* Moved text: field-wise numbers, spectra numbers, error-by-Ra numbers, 1 h rollouts, Nusselt details and 1 h
+  Nusselt (Appendix F); solver cost ratios, 10% and released matches, AViT match details and the Ra = 1e10 time-step
+  limitation (G); per-field CRPS, PIT, wall rows, per-Ra variance, seed-pair details and the reliability/window-coverage
+  paragraph (H); effective-data derivation, E ≈ 0 from the solver, runs used, the released-model bound, exponents, full
+  caveats and the CNextU-Net memory limit for larger sizes (I); initial condition, x grid and subset sizes (A); t_on by
+  Rayleigh number and the frame-50 check (D).
+* Dropped (planning detail only): Future Work's totals (35 / 53 GPU-hours for the scaling-law items).
+* A `\clearpage` before Appendix J keeps the UQ and scaling floats next to their appendices (without it they trailed by
+  up to three pages; same page count).
+
+### 22a. Uncertainty quantification moved to the appendix (owner, 2026-12-01)
+
+* Abstract: finding (6) "Conformal intervals scaled by an ensemble's spread stay calibrated through 30-step rollouts"
+  removed, "and how far its forecasts can be trusted" dropped from the opening sentence, and (7) renumbered (6).
+* The main-text Section "Uncertainty Quantification" (former §7) merged with Appendix H into one Appendix H
+  "Uncertainty Quantification" (`app:uq`): motivation, methods (with the former "Further measures"), `tab:uqa`, the
+  ensemble (main paragraph and details), seed pairs and conformal intervals (main paragraph, details, `tab:conformal`),
+  shifts with `fig:uq`, then reliability and coverage window by window with `tab:uqcond` and `fig:uqrel`. The short
+  "Coverage beyond the average" paragraph was dropped as a duplicate of the reliability paragraph; no number lost.
+* Main-text pointers to Appendix H: Section 1's metrics paragraph, the choice table's "Calibrated uncertainty" row,
+  negative result (e) and the Conclusion's last sentence. The correlation appendix's reference now says Appendix H.
+* Sections renumbered: scaling law 7, Findings 8, Conclusion 9, Future Work 10. Main text ends on page 14, references
+  on 15; 34 pages in all, no undefined references, overfull lines or underfull vboxes.
+* Section 1 "Additional measures" rewritten as six short items in the style of (a) and (b): spectrum, Nusselt, failure
+  horizon, pattern correlation, inference time and memory, uncertainty (with the spread-scaled conformal result, owner).
+  The duplicate "(e)" and the repeated Appendix H pointer were removed. The failure-horizon explanation (threshold 1 =
+  spatial mean, a displaced but realistic flow ≈ √2, so 2 and 5 mark amplitude errors and breakdown; right-censoring and
+  Kaplan–Meier) moved to a new "Failure horizon" paragraph in Appendix D.
+* Build engine (owner works in Overleaf, 2026-12-01): Overleaf compiles with pdfLaTeX, while the local builds so far
+  used `tectonic` (XeTeX), whose line and page breaks differ (34 pages vs 33). pdfLaTeX is now installed locally as
+  TinyTeX in `~/Library/TinyTeX` (no PATH change; packages added with `tlmgr`: booktabs, caption, lineno, microtype,
+  sttools, xurl, psnfss, times, ec, courier). Build to match Overleaf:
+  `export PATH="$HOME/Library/TinyTeX/bin/universal-darwin:$PATH"; cd reports; pdflatex final_acl; bibtex final_acl;
+  pdflatex final_acl; pdflatex final_acl`. With pdfLaTeX: 33 pages, main text through page 13, Appendix A on page 15;
+  Fig. 5 (rollouts) placed at the top of page 7 by moving its source after the Rollouts paragraph.
+* Pattern correlation removed from the final report (owner, 2026-12-01): Appendix E "Pattern Correlation Along
+  Rollouts" (text, `tab:corr`, `fig:corr`) deleted; main-text item (d) in "Additional measures" and the closing sentence
+  of the Rollouts paragraph removed; the "Correlation at step 30" row of the AViT as-released vs corrected table
+  (Appendix C) removed, since the metric is no longer defined. The results stay in section 14 of these notes and in
+  `outputs/findings/uq/uq_correlation{,_time}.csv`; `fig_correlation.pdf` remains in `reports/figures/final/`, unused.
+  Appendices are now A–K. pdfLaTeX: 32 pages.
+* Rollouts paragraph (Section 3) rewritten as four short paragraphs (owner): why rollouts differ; after four hours;
+  after one hour; other views (onset, paper protocol). Same numbers.
+* "Field-wise error" and "Physical fidelity" (spectra) moved from Section 3 to Appendix E (owner), each merged with the
+  appendix paragraph on the same topic (their table and figure were already there). The scaling appendix's pointer to
+  the spectra now names Appendix E. pdfLaTeX: 32 pages.
+* "Error by Rayleigh number" and "Heat transport" moved from Section 3 to Appendix E with `fig:rayleigh` and
+  `tab:nusselt` (owner), each merged with the appendix paragraph on the same topic; repeated numbers (released
+  CNextU-Net's drift, the truth's own 15% variation) stated once. Section 1's Nusselt item now points to Appendix E.
+  pdfLaTeX: 32 pages; main text through page 13, Appendix A on page 14.
+* Solver baseline against all three families (owner, 2026-12-01). The matching rule (D29) is unchanged, but it is now
+  applied to AViT (corrected), CNextU-Net and TFNO at both fractions, with AViT as the main reference
+  (`findings_figures.solver_matching`, `final_figures.solver`; figure lines for all three, ratio panel against AViT).
+  100%, four hours, matching grid / break-even:
+  * Ra 1e6: AViT 128x32 / ~73,000; CNextU-Net 128x32 / ~86,000; TFNO 64x16 / never (the grid costs less per forecast
+    than TFNO).
+  * Ra 1e8: AViT 512x128 / ~1,500; CNextU-Net 256x64 / ~6,200; TFNO 128x32 / ~47,000.
+  * Ra 1e10: none for any model (our time step). At 10%, TFNO at 1e10 is matched by 384x96 (~1,900).
+  Training cost per 100% run, from sacct: AViT 206, CNextU-Net 185, TFNO 231 SU.
+  Fix: `scripts/findings.py` counted a job twice when a run restarted inside it (TFNO 100% s0: 349 instead of 231 SU
+  per run); it now counts each billed task once. CNextU-Net's numbers are unchanged.
+  Report: Section 5 text, Table 6 (9 rows, regime sub-headings), Fig. 8, Appendix F, the choice-table row and the
+  Conclusion updated. pdfLaTeX: 32 pages.
+* Fig. 8 (solver) redrawn as a 2 x 2 grid (owner: the four panels in one row were squeezed): Ra 1e6 and 1e8 on top,
+  Ra 1e10 and the cost panel below, legend in two rows; caption updated. The `\clearpage` before Appendix I
+  (Recipe) was removed: with the taller figure it left page 28 74% blank, and without it the floats still sit within
+  a page of their text. pdfLaTeX: 32 pages.
+* Solver section simplified to AViT only (owner: table and figure too crowded). Table 6 and Fig. 8 show AViT (plus
+  the released CNextU-Net and persistence in the figure); the text says why: a grid that matches AViT also matches the
+  less accurate CNextU-Net and TFNO (checked at Ra 1e6 and 1e8), so AViT is the hardest test. CNextU-Net's and TFNO's
+  matches and break-evens moved to Appendix F ("Further comparisons"). `findings.py` still computes all of them.
+* Uncertainty quantification dropped from the final report (owner, 2026-12-01: "we won't include this in our study").
+  Removed: Appendix G (text, `tab:uqa`, `tab:conformal`, `tab:uqcond`, `fig:uq`, `fig:uqrel`), Section 1 item (d),
+  the choice-table row, negative result (e), the Conclusion's sentence, the "Uncertainty measures" paragraph of the
+  metric appendix, and the beta-NLL / ensemble notes in the recipe table. The compute table keeps every job so the
+  totals still add up: the ensemble's training is "Runs for an analysis not included in this report (ten 1 h runs)",
+  its evaluation jobs "Noise-robustness evaluation" (they also produced the noise results), the 1 h MSE runs "Dedicated
+  1 h runs (used in the scaling-law reading)". Code, outputs (`outputs/findings/uq/`) and section 14 of these notes
+  stay. Appendices now A–J; pdfLaTeX 29 pages. Backup of the source before the removal: scratchpad
+  `final_acl_before_uq_removal.tex`.
+* Future Work gains a closing paragraph on two further evaluations (owner): pattern correlation (double penalty,
+  Gilleland et al.) and uncertainty (deep ensemble, split-conformal intervals), stated as directions without the
+  results that were left out. pdfLaTeX: 29 pages.
+* Cover page and table of contents added to `reports/final_acl.tex` (owner). Cover (`titlepage`, one column): course,
+  title and subtitle between rules, `fig_system` with a one-line caption, author, "Final Report", December 2026, and
+  the repository URL. Contents (one column): Sections 1–10, References, then "Appendices" A–J, bold entries with dot
+  leaders, black links. Both pages are unnumbered (`\pagenumbering{gobble}`); numbering restarts at 1 on the paper's
+  first page, so every page number quoted earlier still holds. acl.sty disables `\addcontentsline`, but hyperref,
+  loaded after it, restores it, so `\tableofcontents` works; References get an entry through `\addcontentsline` before
+  `\bibliography`. pdfLaTeX: 31 pages (2 front + 29). Backup: scratchpad `final_acl_before_cover.tex`.
+* Cover page made plain (owner: "too fancy"): no figure, rules or link; title and subtitle, author, then course,
+  "Final Report" and the date, centred on the page. pdfLaTeX: 31 pages.
+* UCI logo added at the top of the cover (owner), 3.5 cm high, from the image the owner supplied, cropped to its
+  edges and saved as `reports/figures/uci_logo.png` (upload it to Overleaf at the same path).
+* Conclusion merged into Section 8, retitled "Findings and Conclusions" (owner: the Conclusion repeated earlier
+  sections). Kept from it: the one-line takeaway (architecture and correct code matter more than ten times the data),
+  "TFNO ... but the least accurate", and the scaling-law verdict (training time caps CNextU-Net and AViT, TFNO near a
+  capacity limit). Dropped as repetition: the model ranking, AViT as released, onset vs persistence, the solver
+  break-even. Future Work is now Section 9. pdfLaTeX: 31 pages.
+* Page 1 title block removed (owner: the cover already has title and author): `\maketitle` replaced by `\twocolumn`.
+* Appendix C (AViT's attention) rewritten for readers without the technical background (owner), under run-in headings:
+  how AViT is meant to work (patches, axial attention: column then row), what The Well's code does instead (the
+  horizontal step points at the attention heads, so each 16-pixel strip is predicted from itself), what this does to
+  the predictions (seams, explained before the numbers), and the fix. Same facts and numbers; tables, figure and "What
+  the correction changes" unchanged. pdfLaTeX: 31 pages. Backup: scratchpad `final_acl_before_avit_rewrite.tex`.
+* Appendix C shortened (owner: too long): four short paragraphs (how AViT should work, the error, effect on the
+  predictions, the fix). Dropped details: the perturbation check, the edge/centre error ratio (still in the table),
+  the GroupNorm link, the report date of the issue. pdfLaTeX: 30 pages.
+* Appendix C: the seam measurement sentence and its table (`tab:avitseams`) removed (owner); the text now only says the
+  predictions show vertical seams (Fig. b). The seam numbers stay in section 17 of these notes.
+* Section 1 "Additional measures" made explanatory (owner): an opening sentence (VRMSE is one number per forecast) and,
+  for each measure, why it is reported: spectrum (which scales are wrong), Nusselt (a physical quantity, the main one
+  in convection), failure horizon (rollouts that blow up), inference cost (decides network vs solver), and noise
+  (imperfect initial states). pdfLaTeX: 30 pages.
+* Section 1 "Additional measures" now lists every measure in the report with its link and purpose (owner): in the main
+  text (a) failure horizon, (b) flow snapshots, (c) inference time and memory; in Appendix F (d) field-wise error,
+  (e) error by Rayleigh number, (f) error around each trajectory's onset, (g) kinetic-energy spectrum, (h) heat
+  transport; then the three separate studies (noise, solver, scaling law), training curves (Appendix E) and metric
+  definitions (Appendix D). Appendix letters come from labels (the owner moved the recipe appendix to E).
+  pdfLaTeX: 30 pages.
+* Appendix F restructured as "Additional Measures" (owner): one subsection per measure, in the order Section 1 lists
+  them, each with "What and why" (definition and purpose) and "Results", followed by its float: F.1 failure horizon
+  (new write-up: thresholds 1/2/5, the sqrt(2) displaced-flow case, censoring and Kaplan-Meier, four-hour and one-hour
+  results from Table 4, incl. the former "Rollouts after one hour"), F.2 error per field, F.3 error by Rayleigh number,
+  F.4 error around each trajectory's onset, F.5 kinetic-energy spectrum, F.6 heat transport, F.7 flow at Ra 1e10. The
+  spectrum, Nusselt and end-of-onset definitions moved from Appendix D into their subsections. Section 1's list now has
+  (a) snapshots and (b) inference cost in the main text, (c)-(h) pointing to F.1-F.6. Pointers updated (TFNO one-hour
+  instability -> F.1; scaling appendix -> F.5). The contents page lists the subsections. pdfLaTeX: 30 pages. Backup:
+  scratchpad `final_acl_before_measures_appendix.tex`.
+* Section 3 opening and "One-step test error" rewritten as flowing prose (owner: too terse, not introduced): the
+  intro says what the section asks and in which order it answers it (one step, more data, rollouts, the predicted
+  flow); the one-step part is three short paragraphs (what is tested and how to read it; the four-hour ranking and
+  time vs data; onset and seeds) instead of numbered points. Same numbers. pdfLaTeX: 31 pages.
+* Section 4: new paragraph "Why the 100% runs held less time" after "Cost to train" (owner): the 10% runs read from the
+  shared file system (~98 samples/s, stalls of 5-22 min; TFNO needs 116/s, so 2.5-2.8 h of data waits per run,
+  CNextU-Net 0.8-1.1 h); before the 100% runs each job copied the training split (294 GB) to the node's disk in 3-10
+  min, cutting waits to at most 0.1 h; the compute-time budget kept the results comparable; the rest is checkpoint
+  writes to the shared file system.
+* Section 4 "Why the 100% runs held less time" shortened to four sentences (owner); the exact waits and rates stay in
+  the resource-accounting appendix.
+* Table 5 (cost): the two footnote marks on AViT's row removed (owner: confusing); the caption now says in words that
+  AViT's 10% runs read from the node's disk and that its batch-64 time was measured before the attention correction,
+  which does not change the computation.
+* Section 5: "so the model's error there is model error, not chaos" replaced by an explicit sentence (owner asked what
+  it meant): the solver stays close to the truth for 30 steps at Ra 1e6, so the flow is predictable there and AViT's
+  error comes from the model, not from the chaotic growth of small differences.
+* Section 5 results rewritten per Rayleigh number (owner): a lead-in on what is compared (accuracy, then wall time and
+  SU equivalents per 30-step forecast) and one short paragraph per regime with the accuracy ratio at steps 1/10/30 and
+  the cost ratio. New in the text: at Ra 1e10 even the full 512x128 grid (1,278 s, ~7,500x AViT's wall time) is
+  1.2-1.8x less accurate than AViT at every step (0.658 vs 0.557 at step 30), with the time-step caveat. Ratios from
+  `outputs/findings/solver_comparison.csv`.
+* Section 7 "How the formula applies here" rewritten in plain steps (owner: overcomplicated): fixed model size makes
+  A/N^alpha a constant; the GPU-time budget makes 10% and 100% runs see the same number of samples, so the data
+  fraction only changes repetition; D' discounts repeats; the formula becomes L = E_m + B/D'^beta; the solver gives
+  E ~ 0, so E_m is the capacity limit. "No GPU time was used" dropped.
+* Choice table (Table 9) moved from page 13 to the bottom of page 12, under Section 8's text (owner): its source now
+  sits just before `\section{Findings and Conclusions}` with `[b]`; "Limitations and Future Work" now starts page 13,
+  and Table 8 (scaling law) moved up to page 11 beside Fig. 10. pdfLaTeX: 31 pages.
+* Compute table (`tab:compute`) moved to directly below the issues appendix's opening sentence (owner). It is now a
+  fixed, non-floating table (`minipage` + `\captionof`), since as a float it had to follow the table* before it and
+  landed alone on a page. Rows shortened to one line each (labels condensed, same numbers) and the caption shortened,
+  so it fits on page 26 under the sentence. The time-per-run table's source now follows it, so tables still number in
+  page order (compute 18, time 19, issues 20). pdfLaTeX: 30 pages.
+* Data-loader figure (`fig:loader`) moved to just before "Encountered Issues", single column, as a fixed figure under
+  the compute table (owner). To fit it on page 26, the Resource Accounting paragraphs were shortened ("Compute for the
+  whole project", "Timer", "Storage"; same facts: 83.3 GPU-h for the core runs as first trained = 81.1 paid + 2.2
+  free). The GPU-time figure's source now follows the loader figure, so figures number in page order (loader 20,
+  GPU time 21). pdfLaTeX: 30 pages. Backup: scratchpad `final_acl_before_loader_move.tex`.
+* Section 9 "Limitations and Future Work" cleaned (owner): each limitation stated once; limitation (i) loses its
+  self-reference; "Future work" now has an intro saying the first three items address limitations (h) and (i), and
+  the items (model size, TFNO's modes, third fraction and longer training, other directions) no longer restate them.
+  The solver-data and two evaluation ideas are grouped under "Other directions". No point removed. pdfLaTeX: 30 pages.
+* Section 7 (scaling-law reading) prose shortened by about a fifth (owner; 624 -> 509 words outside floats): the intro
+  folds the question into one sentence, "How the formula applies here" states the two simplifications directly, the
+  three direct tests are one sentence, and the per-model paragraphs and caveats are tighter. Every number, the
+  equation and the floats are unchanged; dropped only repetitions ("model size and data accounts for almost none",
+  "buoyancy and vertical velocity" for the snapshot cutoff). pdfLaTeX: 30 pages.
+* AViT as released removed from Section 7 (owner: it is bugged): its row in Table 8, the sentence on it memorising the
+  10% subset, and its points in Fig. 10 (`final_figures.SCALING_MODELS`; figure redrawn). Appendix H (scaling details)
+  still mentions it.
+* Appendices made concise (owner: less text, mostly tables and figures): prose cut from 4,980 to 2,844 words
+  (A 199->141, B 326->246, C 351->285, D 1,719->796, E 498->297, F 408->259, G 377->187, H 847->378; I and J
+  unchanged). Every table and figure kept, in the same order. Dropped: numbers already in the tables (failure-horizon
+  persistence and one-hour 10% values, field-wise 30-step values, per-Ra detail values, log spectral errors,
+  one-hour Nusselt per-model detail), the kappa/nu data units and wall check (A), the "Why the two phases" paragraph
+  (merged into the VRMSE paragraph, Table 9 kept, F), wall-time ratios and 64x16 divergences (G), and all remaining
+  AViT-as-released discussion in the scaling appendix (H). pdfLaTeX: 27 pages (main text unchanged, through page 13).
+  Backup: scratchpad `final_acl_before_appendix_trim2.tex`.
+* Main body shortened further (owner, 2026-12-03; the professor found it long): the "Numerical-Solver Baseline"
+  section moved to Appendix G (now titled "Numerical-Solver Baseline", merged with the former solver details: intro,
+  Table 17, Fig. 19, results per Ra, other models, the Ra = 1e10 time-step limitation), and "Robustness to Input
+  Noise" became Appendix D.7 of Additional Measures (Table 12, Fig. 16; text unchanged). Main-body pointers updated:
+  Data and Methods (solver sentence; noise is now item (i) of the additional measures; the solver and scaling-law
+  reading "complete the comparison"), Table 3 caption, the scaling-law floor (E ~ 0), the choice table rows (noise,
+  many forecasts), Limitations (e) and Future work now point to the appendices; so does the issues table. Abstract
+  unchanged. Main sections now 1-7; main text ends on page 11 (was 13); 27 pages in all, no overfull lines or
+  undefined references (pdfLaTeX). Backup: scratchpad `final_acl_before_solver_noise_move.tex`.
+* Section 1 renamed "System and Methodology", and the former Section 2 "Pipeline Validated Against the Released
+  Checkpoints" folded into it as the run-in paragraph "Pipeline check against the released checkpoints" (owner,
+  2026-12-03); text, Table 2 and Fig. 2 unchanged. Main sections now 1-6 (System and Methodology; Accuracy; Cost;
+  Scaling law; Findings and Conclusions; Limitations and Future Work). 27 pages, clean pdfLaTeX build. Backup:
+  scratchpad `final_acl_before_pipeline_merge.tex`.
+* Main-body sections regrouped (owner, 2026-12-03): Section 1 split into "1 Introduction" (Task, moved first;
+  Physical system; Data) and "2 Methodology" (Models, Training, Reference and baseline, VRMSE, Onset, Additional
+  measures, Pipeline check; keeps label sec:setup); "3 Experiments and Results" holds the former accuracy, cost and
+  scaling-law sections as subsections 3.1-3.3 (labels unchanged); "Findings and Conclusions" renamed "4 Discussion and
+  Conclusion"; "5 Limitations and Future Work". No text changed except "This section" -> "This subsection" in 3.1.
+  27 pages, clean pdfLaTeX build. Backup: scratchpad `final_acl_before_section_regroup.tex`.
+* `fig_test_by_window` (Fig. 3) is now one panel, our 100% models only (owner, 2026-12-03): `final_figures.test_by_window`
+  takes `fraction=1.0`; the caption says the 10% models follow the same curves, slightly higher (Table 3), and the
+  text says the figure shows the 100% models. Page layout unchanged (27 pages, clean pdfLaTeX build).
+* The pipeline check moved from the end of "Data and Methodology" to the start of "Experiments and Results" as
+  subsection 3.1 "Pipeline Check Against the Released Checkpoints" (label sec:pipeline), with Table 2 and Fig. 2;
+  the accuracy, cost and scaling-law subsections are now 3.2-3.4 (owner, 2026-12-03). 27 pages, clean build.
+* Table 2 and Fig. 2 (pipeline check) moved from the top of page 4 to the bottom of page 3 (owner, 2026-12-03): one
+  `figure*[b]` holding both, each with its own `\captionof` (table / figure) so the numbers stay Table 2 and Fig. 2;
+  source placed before "Onset and developed convection." 27 pages, clean build.
+* Scaling-law reading moved from main-text subsection 3.4 to Appendix H, "Scaling-Law Reading for Data and Training
+  Time" (owner, 2026-12-03), merged with the former "Scaling-Law Details": formula, how it applies, Fig. 19, Table 17,
+  the three direct tests and per-model findings, then effective data size, the floor E, points, further results and
+  the detailed caveats (the short main-text caveats were dropped as repeated). Main-body pointers (Methodology,
+  data-scaling paragraph, Discussion, Future work and its Eq. reference) now cite Appendix H. Main text ends on page 9;
+  27 pages, clean pdfLaTeX build. Backup: scratchpad `final_acl_before_scaling_move.tex`.
+* Appendix reordered (owner, 2026-12-03): A Physical system; B "Errors in The Well's Code" (new, label app:upstream,
+  two-sentence intro) with B.1 the released-checkpoints/TFNO section and B.2 the AViT-attention section (labels
+  app:tfno, app:avit kept); C Detailed Training Recipe; D Metric Details; E "The Models Seen from Different Angles"
+  (was "Additional Measures", label app:results; new intro saying each subsection shows which model is better from
+  which angle); F Solver; G Scaling law; H Resource Accounting; I Encountered Issues. Methodology's additional-measures
+  sentence now points to Appendix E. 27 pages, clean pdfLaTeX build. Backup: scratchpad
+  `final_acl_before_appendix_reorder.tex`.
+* Appendix E.8 "Flow at the Highest Rayleigh Number" and its figure (Ra = 1e10 snapshots) removed (owner,
+  2026-12-03), with the main-text pointer in "What the predictions look like", the mention in Appendix E's intro and
+  the cross-reference in the released-checkpoint Ra = 1e10 figure caption. 27 pages, clean pdfLaTeX build. Backup:
+  scratchpad `final_acl_before_snap10_removal.tex`.
+* Abstract gains finding (4): the models were compared on further properties (rollout stability, error by field and
+  Ra, spectrum, heat transport, noise, cost, solver) to show which is preferable from which perspective, summarised in
+  the choice table (owner, 2026-12-03).
+* Cost subsection ("Cost Comparison", was 3.3) moved to Appendix E.8 "Cost to Train and to Use" (label app:cost,
+  was sec:cost), with Table 15 and Fig. 16 and the whole-project compute sentence (owner, 2026-12-03). Methodology's
+  measures list: inference time and memory are no longer a main-text item; the appendix items are re-lettered (b)-(h)
+  and (i) is now the cost to train and to use; Appendix E's intro and the Training paragraph's pointer updated. Main
+  text ends on page 8; 27 pages, clean pdfLaTeX build. Backup: scratchpad `final_acl_before_cost_move.tex`.
+* New main-text subsection 3.3 "Findings from the Additional Measures" (label sec:measures; owner, 2026-12-03): the
+  significant comparisons from Appendix E.1-E.8 in four short paragraphs: AViT (rollout stability 92-96% below
+  VRMSE 1, closest spectrum and heat transport 5-7%, cheapest batched forecasts, a seventh of the memory); CNextU-Net
+  (most robust to noise x1.47, last in heat transport); TFNO (fastest single forecast, too smooth from k_x ~ 25); common
+  to all (buoyancy hardest, onset deficit from velocity, beat persistence ~20 frames before onset, Ra 1e6 -> 1e10 error
+  x5-13 and AViT's lead 1.6x -> 5-7%). Points to Table 5. 27 pages; one 0.8 pt overfull vbox on a float page
+  (invisible). Backup: scratchpad `final_acl_before_measures_summary.tex`.
+* Section 3.3 gains two short paragraphs (owner, 2026-12-03): "Against a numerical solver" (128x32 matches AViT at
+  Ra 1e6 at about 3x its cost per forecast; at 1e8 only the full grid, training pays off after ~1,500 forecasts; at
+  1e10 none, limited by our time step; a network is worth training mainly when many forecasts of turbulent flow are
+  needed) and "What limits each model" (training time caps CNextU-Net and AViT: 1 -> 4 h lowers validation loss by a
+  third to a half, 10x data by 2-12%; TFNO closest to a capacity limit, Fourier truncation). The intro now names
+  Appendices E, F and G. 27 pages, clean pdfLaTeX build.
+* Section "Results and Discussion" (former Section 4) removed and merged into Section 3 (owner, 2026-12-03): its
+  conclusion became the closing paragraph "Overall." of 3.3 (architecture and code correctness matter more than 10x
+  data; AViT leads, CNextU-Net second and most robust to noise, TFNO fastest single forecast but least accurate;
+  pointer to Table 5). The scaling-law sentence was dropped as repeated in "What limits each model"; the owner's
+  commented-out "Negative results" block is kept in the source. Table 5 unchanged. Main sections now 1-4 (Limitations
+  and Future Work is 4). 27 pages, clean pdfLaTeX build. Backup: scratchpad `final_acl_before_discussion_merge.tex`.
+* Section 3.3 cut to one paragraph that points to Table 5 (owner, 2026-12-03: the text overlapped the table): the
+  families serve different purposes (AViT accuracy/stability/physics/batched cost, CNextU-Net noise robustness, TFNO
+  fastest single forecast), low pointwise error does not guarantee the physics, architecture and code correctness
+  matter more than 10x data. Table 5 now carries the findings: new rows "Accuracy on every field" (E.2), "Strongly
+  turbulent flow" (E.3) and "Right energy across scales" (E.5); the data row adds the scaling-law reading (G); rows
+  cite their appendix (E.1, E.4, E.6, E.8, B.2). 27 pages, clean pdfLaTeX build. Backup: scratchpad
+  `final_acl_before_measures_trim.tex`.
+* Table 5 gains two cost rows from Appendix E.8 (owner, 2026-12-03): "Shortest GPU time per training run"
+  (CNextU-Net 4.4-4.6 h at 100%; TFNO 5.5-5.8 h, AViT 5.0-5.2 h; 10% runs from the shared file system 5.2-7.1 h, so
+  where the data sit costs more than how much) and "Cheap forecasts with any model" (all three: 133-249 ms, < 0.5 GB per
+  30-step forecast; AViT second fastest, 168-170 ms). The TFNO speed row cites E.8. 27 pages, clean build.
+* 2026-12-03 ~15:42: `reports/final_acl.tex` was saved from the editor with only one line (203 bytes). Restored from
+  the scratchpad backup before the cost rows plus the two later edits (cost rows, measures named in 3.3); its PDF text
+  was identical to the last good build (15:36). The owner's new closing sentence of 3.3 was taken from the one-line
+  file and reapplied. Any other editor changes made between 15:36 and 15:42 are not recoverable from here (VS Code's
+  Timeline / local history may have them). The one-line file is kept as scratchpad `final_acl_broken_oneline_1542.tex`.
+* Section 3.3 limited to the additional measures (owner): "accuracy" and "least accurate" (main results) replaced by
+  rollout stability, physical fidelity (spectrum, heat transport), batched cost, noise robustness and TFNO's smoothness;
+  the owner's closing sentence now attributes the architecture/training-time point to the scaling-law reading; a new
+  sentence after the paragraph says Table 5 brings together the main findings of 3.2 and the significant findings of
+  the additional measures, each row pointing to its appendix. 27 pages, clean pdfLaTeX build.
+* Section 3.3 renamed "Summary of Findings" and Table 5 limited to main findings (owner, 2026-12-03). Removed rows:
+  cheap forecasts with any model, more training data at the same budget, only one hour of training, convection onset,
+  many forecasts at Ra <= 1e8; they are now "Secondary findings" (a)-(e) in 3.3, same numbers. Table order: the two
+  main-result rows (accurate and stable: AViT; convolutional alternative: CNextU-Net) first, then the appendix-backed
+  rows. 3.3 now opens with what Table 5 holds, then the secondary findings, then "Across the additional measures" (the
+  owner's paragraph, unchanged). Table caption unchanged. 27 pages, clean pdfLaTeX build. Backup: scratchpad
+  `final_acl_before_table5_split.tex`.
+* Section 3.3 "Summary of Findings" rewritten (owner, 2026-12-03): "Main findings (Table 5)" says the first two
+  rows come from the main experiments and the rest from the additional measures (Appendix E), then gives the overall
+  picture per model and the heat-transport caveat; "Further findings" is a five-item list (training time over data
+  with the scaling-law reading; one hour of training; convection onset; cost of use; numerical solver), same numbers
+  as before. The separate "Across the additional measures" paragraph was folded into "Main findings". Table 5
+  unchanged. 27 pages, clean pdfLaTeX build. Backup: scratchpad `final_acl_before_summary_rewrite.tex`.
+* Future work shortened from 446 to 265 words (owner, 2026-12-03); every item kept: model-size sweep (rationale,
+  half/quarter size, learning rate re-searched, 65 GPU-h / 2,600 SU or 12 GPU-h reduced), TFNO with twice the modes
+  (7 GPU-h), 30% subset (15 GPU-h) and a 16-hour CNextU-Net (18 GPU-h) plus fitting rollout scores, and other
+  directions (solver grids as lower-fidelity data, pattern correlation, ensembles with conformal intervals). The
+  intro now cites limitations (f) and (g), the owner's current letters for model size and the dropped 30% fraction
+  (was "(h) and (i)"). 27 pages, clean build. Backup: scratchpad `final_acl_before_futurework_trim.tex`.
+
+- 2026-12-06: Table 5 (`tab:choice`) of `reports/final_acl.tex` no longer has the "Shortest GPU time per training run" row (owner): all runs train for the same four hours of GPU time, so held time is not a model choice. Held times remain in Appendix E.8 (`tab:compute`).
+
+- 2026-12-06: Appendix G of `reports/final_acl.tex` reduced to the three direct tests (more data, more training, validation/training loss); no effective data D', no fitted floor E_m, no beta or 16-hour prediction (owner). `fig_scaling` redrawn without the fitted curves and floor. The fit code (`rbbench.scaling`, `scripts/scaling_findings.py`) and `outputs/findings/scaling/` stay. Backup: scratchpad `final_acl_before_scaling_simplify.tex`.
+
+- 2026-12-06: Appendix G drops the 20-minute points (owner: unreliable). More-training column is 1 h -> 4 h only: CNextU-Net -50% (10%) / -53% (100%), TFNO -27% (10%), AViT -33% / -45% (one-hour checkpoints). `fig_scaling` redrawn with 1 h and 4 h endpoints only.
+
+- 2026-12-06: `fig_scaling` shows the corrected AViT at 1 h as well, from its four-hour runs' one-hour checkpoints (learning rate ~85% of peak, not annealed): validation loss 0.0052 (10%) / 0.0055 (100%), training loss over the last 10% of the hour 0.0044 / 0.0052. Written by `scaling_findings.checkpoint_points`.
+
+- 2026-12-06: TFNO 100% one-hour point added to `fig_scaling` from its four-hour runs' 1 h checkpoint: validation loss 0.0178, training loss 0.0167; 1 h -> 4 h -23% (Table 17, marked as from checkpoints).
+
+- 2026-12-06: Appendix G no longer shows the Hoffmann scaling-law equation (owner): retitled "What Limits Each Model: Data, Training Time or Capacity"; the three direct tests stand alone, with Kaplan/Hoffmann cited as motivation. Backup: scratchpad `final_acl_before_drop_equation.tex`.

@@ -538,12 +538,14 @@ def snapshots(npz: Path, out: Path, tag: str, field: str = "buoyancy", steps=(1,
 
 # --- 10. the physical system: true buoyancy at two Rayleigh numbers ---------------------------------------------
 
-def system(outputs: Path, out: Path, frame_of: str = "last_input") -> list[str]:
+def system(outputs: Path, out: Path, frame_of: str = "last_input", only_1e8: bool = False) -> list[str]:
     """True buoyancy at Ra = 1e8 and 1e10 (Pr = 1), the last input frame of the snapshot rollouts, on the true grid.
 
     The panels are stacked so each spans the text width (the 4:1 box is too small side by side to show the
     Ra = 1e10 structures). Most of the interior lies at b = 0.1-0.3, so the colour scale is a square root:
     on a linear scale the interior is nearly uniform black and only the plumes show.
+    only_1e8: the Ra = 1e8 panel alone (the final report's Fig. 1 since 2026-12-08, fig_system_1e8); the slides keep
+    both panels (fig_system).
     """
     import matplotlib.patheffects as pe
     from matplotlib.colors import PowerNorm
@@ -559,12 +561,15 @@ def system(outputs: Path, out: Path, frame_of: str = "last_input") -> list[str]:
             cases.append((hits[0], title))
     if len(cases) < 2:
         return []
+    if only_1e8:
+        cases = cases[:1]
+    n = len(cases)
 
     # Layout in inches: two 4:1 panels, wall labels on the right, a horizontal colour bar below.
     W, left, pw, top, title_h, gap, below = FULL, 0.42, 5.4, 0.04, 0.2, 0.1, 0.42
     ph = pw * LY / LX
     cbar_h, cbar_lab = 0.08, 0.36
-    H = top + 2 * (title_h + ph) + gap + below + cbar_h + cbar_lab
+    H = top + n * (title_h + ph) + (n - 1) * gap + below + cbar_h + cbar_lab
     fig = plt.figure(figsize=(W, H))
     norm = PowerNorm(0.5, vmin=0, vmax=1, clip=True)
     halo = [pe.withStroke(linewidth=1.6, foreground="black")]
@@ -593,9 +598,10 @@ def system(outputs: Path, out: Path, frame_of: str = "last_input") -> list[str]:
             ax.text(LX + 0.05, yy, text, ha="left", va="center", fontsize=7, color=INK, clip_on=False)
         ax.text(LX + 0.05, LY / 2, r"gravity $\downarrow$", ha="left", va="center", fontsize=7, color=MUTED,
                 clip_on=False)
-    axes[0].tick_params(labelbottom=False)
-    axes[1].set_xticks(range(int(LX) + 1))
-    axes[1].set_xlabel("$x$ (periodic: the left and right edges join)", labelpad=1)
+    for ax in axes[:-1]:
+        ax.tick_params(labelbottom=False)
+    axes[-1].set_xticks(range(int(LX) + 1))
+    axes[-1].set_xlabel("$x$ (periodic: the left and right edges join)", labelpad=1)
 
     # Two pointers on the first panel; positions are the plumes of this snapshot (test trajectory, frame 83).
     ax = axes[0]
@@ -613,7 +619,7 @@ def system(outputs: Path, out: Path, frame_of: str = "last_input") -> list[str]:
     cbar.ax.tick_params(labelsize=7, length=2)
     cbar.outline.set_visible(False)
     cbar.set_label("Buoyancy (temperature) $b$, square-root colour scale", fontsize=7, color=INK, labelpad=2)
-    return save(fig, out, "fig_system", pdf_dpi=400)
+    return save(fig, out, "fig_system_1e8" if only_1e8 else "fig_system", pdf_dpi=400)
 
 
 # --- 11. where each run's GPU time went (the storage issue) -------------------------------------------------------

@@ -34,6 +34,10 @@ from rbbench.visuals import snapshot_files  # noqa: E402
 
 REPO = rf.REPO
 FULL, PERSIST = rf.FULL, rf.PERSIST
+COL = 3.03  # one column of the ACL two-column report (7.7 cm), inches
+# AViT's green, captured before use_main_style() hands it to the corrected AViT and greys out "avit": the slide and
+# report figures below show only the corrected AViT, in this green, whichever style is active.
+AVIT_GREEN = STYLE["avit"]["color"]
 FRACS = (0.1, 1.0)
 FRAC_TEXT = {0.1: "10%", 1.0: "100%"}
 FRAC_LS = {0.1: "--", 1.0: "-"}
@@ -190,6 +194,31 @@ def onset_end(t: pd.DataFrame, t_on: dict, factor: float = 2.0) -> pd.DataFrame:
 
 # --- 1. data scaling: 10% against 100% at 1 h and 4 h ---------------------------------------------------------------
 
+def _scaling_panel(ax, fc: pd.DataFrame, models, metric: str, ylabel: str, title: str, ticks) -> None:
+    """One data-scaling panel: seed-mean `metric` against the data fraction, 4 h solid and filled, 1 h dashed and
+    open, with the released CNextU-Net and persistence as horizontal lines."""
+    offsets = dict(zip(models, (0.93, 1.0, 1.075)))
+    st = seed_stats(fc, metric)
+    for m in models:
+        for budget, ls in (("1h", "--"), ("4h", "-")):
+            s = st[(st.model == m) & (st.budget == budget)].sort_values("fraction")
+            x = s.fraction.to_numpy() * offsets[m]
+            ax.plot(x, s["mean"], color=STYLE[m]["color"], marker=STYLE[m]["marker"], ms=3.8,
+                    mfc=STYLE[m]["color"] if budget == "4h" else "white", lw=1.2, ls=ls)  # seed mean only
+    for name, kw in (("released_cnext_unet", RELEASED), ("persistence", PERSIST_LINE)):
+        v = reference(fc, name, metric)
+        if v is not None:
+            ax.axhline(v, **kw)
+    ax.set_xscale("log")
+    ax.set_xticks([0.1, 1.0], ["10%", "100%"])
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_xlim(0.065, 1.55)
+    ax.set_xlabel("Training data")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    log_ticks(ax, ticks)
+
+
 def data_scaling(fc: pd.DataFrame, out: Path) -> list[str]:
     if fc.empty:
         return []
@@ -201,28 +230,8 @@ def data_scaling(fc: pd.DataFrame, out: Path) -> list[str]:
               ("rollout_end_developed", "VRMSE after 30 steps", "(c) 30 steps from frames 80, 140",
                [0.3, 0.5, 1, 1.5]))
     fig, axes = plt.subplots(1, 3, figsize=(FULL, 2.35))
-    offsets = dict(zip(models, (0.93, 1.0, 1.075)))
-    for ax, (metric, ylabel, title, ticks) in zip(axes, panels):
-        st = seed_stats(fc, metric)
-        for m in models:
-            for budget, ls in (("1h", "--"), ("4h", "-")):
-                s = st[(st.model == m) & (st.budget == budget)].sort_values("fraction")
-                x = s.fraction.to_numpy() * offsets[m]
-                ax.errorbar(x, s["mean"], yerr=[s["mean"] - s["min"], s["max"] - s["mean"]], color=STYLE[m]["color"],
-                            marker=STYLE[m]["marker"], ms=3.8, mfc=STYLE[m]["color"] if budget == "4h" else "white",
-                            capsize=1.5, lw=1.2, ls=ls)
-        for name, kw in (("released_cnext_unet", RELEASED), ("persistence", PERSIST_LINE)):
-            v = reference(fc, name, metric)
-            if v is not None:
-                ax.axhline(v, **kw)
-        ax.set_xscale("log")
-        ax.set_xticks([0.1, 1.0], ["10%", "100%"])
-        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-        ax.set_xlim(0.065, 1.55)
-        ax.set_xlabel("Training data")
-        ax.set_ylabel(ylabel)
-        ax.set_title(title)
-        log_ticks(ax, ticks)
+    for ax, panel in zip(axes, panels):
+        _scaling_panel(ax, fc, models, *panel)
     handles = model_handles(models)
     handles += [Line2D([], [], color=MUTED, ls="-", marker="o", ms=3.5, mfc=MUTED, label="4 h"),
                 Line2D([], [], color=MUTED, ls="--", marker="o", ms=3.5, mfc="white", label="1 h")]
@@ -300,13 +309,19 @@ def accuracy_cost(fc: pd.DataFrame, runs: pd.DataFrame, resource: pd.DataFrame, 
 
 # --- 3. one-step test error by window, per fraction ---------------------------------------------------------------
 
-def onset_zone(ax, t_on: dict, label: bool = True):
-    """Every window before the earliest t_on is onset; between the earliest and latest it depends on the trajectory."""
+def onset_zone(ax, t_on: dict, label: bool = True, compact: bool = False):
+    """Every window before the earliest t_on is onset; between the earliest and latest it depends on the trajectory.
+    compact: only "onset" and "developed" (one-column figures; the caption explains the light band)."""
     vals = [v for v in t_on.values() if v is not None]
     lo, hi = min(vals), max(vals)
     ax.axvspan(-2, lo, color=MUTED, alpha=0.10, lw=0)
     ax.axvspan(lo, hi, color=MUTED, alpha=0.05, lw=0)
-    if label:
+    if label and compact:
+        ax.text(lo / 2, 0.97, "onset", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7,
+                color=MUTED)
+        ax.text(hi + 5, 0.97, "developed", transform=ax.get_xaxis_transform(), ha="left", va="top", fontsize=7,
+                color=MUTED)
+    elif label:
         ax.text(lo / 2, 0.97, "onset", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=7,
                 color=MUTED)
         ax.text((lo + hi) / 2, 0.97, "onset ends\n(per trajectory)", transform=ax.get_xaxis_transform(), ha="center",
@@ -315,32 +330,32 @@ def onset_zone(ax, t_on: dict, label: bool = True):
                 fontsize=7, color=MUTED)
 
 
-def test_by_window(outputs: Path, runs: pd.DataFrame, out: Path, t_on: dict, label: str = "4h") -> list[str]:
+def test_by_window(outputs: Path, runs: pd.DataFrame, out: Path, t_on: dict, label: str = "4h",
+                   fraction: float = 1.0) -> list[str]:
+    """One panel, our runs at one data fraction (100% in the final report; the 10% curves differ little)."""
     released = released_study(outputs, "one_step")
     persist = ff._persistence(outputs, "one_step")
-    tables = {f: ff._load(ff.evaluated_runs(runs, outputs, fraction=f), "one_step", label) for f in FRACS}
-    if not any(tables.values()):
+    table = ff._load(ff.evaluated_runs(runs, outputs, fraction=fraction), "one_step", label)
+    if not table:
         return []
-    fig, axes = plt.subplots(2, 1, figsize=(FULL, 3.9), sharex=True, sharey=True)
-    for ax, frac, tag in zip(axes, FRACS, ("(a)", "(b)")):
-        onset_zone(ax, t_on, label=frac == FRACS[0])
-        for m in [m for m in MAIN if m in tables[frac]]:
-            mean, lo, hi = ff._seed_mean(tables[frac][m], "start", "vrmse_mean")
-            ax.fill_between(mean.index, lo, hi, color=STYLE[m]["color"], alpha=0.15, lw=0)
-            ax.plot(mean.index, mean.values, color=STYLE[m]["color"])
-        if released is not None:
-            g = released.groupby("start").vrmse_mean.mean()
-            ax.plot(g.index, g.values, **RELEASED)
-        if persist is not None:
-            g = persist.groupby("start").vrmse_mean.mean()
-            ax.plot(g.index, g.values, **PERSIST_LINE)
-        ax.set_yscale("log")
-        ax.set_ylabel("One-step VRMSE")
-        ax.set_title(f"{tag} ours trained on {FRAC_TEXT[frac]} of the data, {label[:-1]} h", loc="left")
-    axes[1].set_xlim(-2, 197)
-    axes[1].set_xticks([0, 25, 50, 75, 100, 125, 150, 175, 195])
-    axes[1].set_xlabel("Input-window start frame")
-    legend(fig, model_handles([m for m in MAIN if m in tables[1.0]]) + reference_handles())
+    fig, ax = plt.subplots(figsize=(COL, 2.15))  # one column of the ACL report
+    onset_zone(ax, t_on, compact=True)
+    for m in [m for m in MAIN if m in table]:
+        mean, lo, hi = ff._seed_mean(table[m], "start", "vrmse_mean")
+        ax.fill_between(mean.index, lo, hi, color=STYLE[m]["color"], alpha=0.15, lw=0)
+        ax.plot(mean.index, mean.values, color=STYLE[m]["color"])
+    if released is not None:
+        g = released.groupby("start").vrmse_mean.mean()
+        ax.plot(g.index, g.values, **RELEASED)
+    if persist is not None:
+        g = persist.groupby("start").vrmse_mean.mean()
+        ax.plot(g.index, g.values, **PERSIST_LINE)
+    ax.set_yscale("log")
+    ax.set_ylabel("One-step VRMSE")
+    ax.set_xlim(-2, 197)
+    ax.set_xticks([0, 50, 100, 150, 195])
+    ax.set_xlabel("Input-window start frame")
+    legend(fig, model_handles([m for m in MAIN if m in table]) + reference_handles(), ncol=3)
     fig.tight_layout()
     return rf.save(fig, out, "fig_test_by_window")
 
@@ -403,6 +418,41 @@ def onset_aligned(outputs: Path, runs: pd.DataFrame, out: Path, t_on: dict, labe
     return rf.save(fig, out, "fig_onset_aligned")
 
 
+def onset_main(outputs: Path, runs: pd.DataFrame, out: Path, t_on: dict, label: str = "4h") -> list[str]:
+    """Main-text version of fig_onset_aligned (a): one column, 100% models, the released CNextU-Net and persistence,
+    one-step error against frames from each trajectory's onset frame."""
+    table = ff._load(ff.evaluated_runs(runs, outputs, fraction=1.0), "one_step", label)
+    if not table.get("cnext_unet"):
+        return []
+    lo, hi = common_offsets(t_on)
+    released, persist = released_study(outputs, "one_step"), ff._persistence(outputs, "one_step")
+
+    def curve(ts):
+        return pd.concat([frames_from_onset(t, t_on).groupby("d").vrmse_mean.mean() for t in ts], axis=1).mean(axis=1)
+
+    fig, a = plt.subplots(figsize=(COL, 2.15))
+    a.axvspan(lo, 0, color=MUTED, alpha=0.10, lw=0)
+    models = [m for m in MAIN if m in table]
+    for m in models:
+        g = curve(table[m]).loc[lo:hi]
+        a.plot(g.index, g.values, color=STYLE[m]["color"], lw=1.3)
+    for t, kw in ((released, RELEASED), (persist, PERSIST_LINE)):
+        if t is not None:
+            g = curve([t]).loc[lo:hi]
+            a.plot(g.index, g.values, **kw)
+    a.axvline(0, color=INK, lw=0.7)
+    a.text(lo / 2, 0.97, "onset", transform=a.get_xaxis_transform(), ha="center", va="top", fontsize=7, color=MUTED)
+    a.text(hi / 2, 0.97, "developed", transform=a.get_xaxis_transform(), ha="center", va="top", fontsize=7,
+           color=MUTED)
+    a.set_xlim(lo, hi)
+    a.set_xlabel(r"Window start $-$ onset frame $t_{\mathrm{on}}$")
+    a.set_ylabel("One-step VRMSE")
+    log_ticks(a, [0.03, 0.1, 0.3, 1, 2])
+    legend(fig, model_handles(models) + reference_handles(), ncol=3)
+    fig.tight_layout()
+    return rf.save(fig, out, "fig_onset_main")
+
+
 # --- 4. rollouts: error by step and survival below VRMSE 1, at 1 h and 4 h ----------------------------------------
 
 def rollouts(outputs: Path, runs: pd.DataFrame, out: Path, threshold: float = 1.0) -> list[str]:
@@ -422,9 +472,11 @@ def rollouts(outputs: Path, runs: pd.DataFrame, out: Path, threshold: float = 1.
         t = released_study(outputs, kind) if name == "released" else ff._persistence(outputs, kind)
         if t is not None:
             refs[name] = curves([t])
-    fig, axes = plt.subplots(2, 2, figsize=(FULL, 4.3), sharex=True)
+    # The final report shows the four-hour models only (owner, 2026-12-08); the one-hour numbers are in its Table 4.
+    budgets = ("4h",)
+    fig, axes = plt.subplots(len(budgets), 2, figsize=(FULL, 2.25 * len(budgets)), sharex=True, squeeze=False)
     drawn = set()
-    for row, label in enumerate(("1h", "4h")):
+    for row, label in enumerate(budgets):
         a, b = axes[row]
         for frac in FRACS:
             tables = ff._load(ff.evaluated_runs(runs, outputs, fraction=frac), "rollout", label)
@@ -439,7 +491,7 @@ def rollouts(outputs: Path, runs: pd.DataFrame, out: Path, threshold: float = 1.
             kw = RELEASED if name == "released" else PERSIST_LINE
             a.plot(dev.index, dev.values, **kw)
             b.step(np.arange(0, len(km) + 1), np.r_[1.0, km], where="post", **kw)
-        tag = "ab" if row == 0 else "cd"
+        tag = "abcd"[2 * row: 2 * row + 2]
         h = label[:-1]
         a.set_title(f"({tag[0]}) {h} h: error, rollouts from frames 80 and 140", loc="left")
         b.set_title(f"({tag[1]}) {h} h: rollouts staying below VRMSE {threshold:g}, all starts", loc="left")
@@ -447,7 +499,7 @@ def rollouts(outputs: Path, runs: pd.DataFrame, out: Path, threshold: float = 1.
         a.set_ylim(0, 1.6)
         b.set_ylabel("Fraction of rollouts")
         b.set_ylim(0, 1.03)
-    for ax in axes[1]:
+    for ax in axes[-1]:
         ax.set_xlabel("Rollout step")
         ax.set_xlim(0, 30.5)
     legend(fig, model_handles([m for m in MAIN if m in drawn]) + fraction_handles() + reference_handles())
@@ -556,38 +608,64 @@ def nusselt(nu: pd.DataFrame, out: Path) -> list[str]:
     return rf.save(fig, out, "fig_nusselt")
 
 
-# --- 6. the numerical solver against CNextU-Net ----------------------------------------------------------------------
+# --- 6. the numerical solver against AViT ----------------------------------------------------------------------------
+
+SOLVER_REF = "avit_fixed"   # the report compares the solver with the corrected AViT, the most accurate model
+SOLVER_SOURCE = {"avit_fixed": "AViT (fixed)", "cnext_unet": "CNextU-Net", "tfno": "TFNO"}
+
 
 def solver(outputs: Path, runs: pd.DataFrame, comp: pd.DataFrame, match: pd.DataFrame, out: Path,
-           label: str = "4h") -> list[str]:
+           label: str = "4h", regimes: tuple | None = None, fig_name: str = "fig_solver",
+           column: bool = False, appendix: bool = False) -> list[str]:
+    """Appendix figure: three regimes and the cost panel. With `regimes`, only those regimes' rollout panels, side by
+    side (the main text's version: Ra = 1e6 and 1e8, where a grid matches AViT)."""
     solvers = ff._solvers(outputs)
     if comp.empty or not solvers:
         return []
     rolls = {res: pd.read_parquet(d / "rollout_na.parquet").query("sigma == 0") for res, d in solvers.items()}
     keys = set(map(tuple, next(iter(rolls.values()))[["traj_id", "start"]].drop_duplicates().values))
     ev = ff.evaluated_runs(runs, outputs, fraction=1.0)
-    ev = ev[(ev.model == "cnext_unet") & (ev.label == label)]
-    ours = [ff._subset(pd.read_parquet(e.dir / f"rollout_{label}.parquet").query("sigma == 0"), keys)
-            for _, e in ev.iterrows()]
+    ours = {m: [ff._subset(pd.read_parquet(e.dir / f"rollout_{label}.parquet").query("sigma == 0"), keys)
+                for _, e in ev[(ev.model == m) & (ev.label == label)].iterrows()] for m in (SOLVER_REF,)}
     refs = {}
     for name, d in (("released", outputs / "baselines" / "released" / "cnext_unet" / "evaluations"),
                     ("persistence", outputs / "baselines" / "persistence" / "evaluations")):
         if (d / "rollout_na.parquet").exists():
             refs[name] = ff._subset(pd.read_parquet(d / "rollout_na.parquet").query("sigma == 0"), keys)
     ras = sorted(comp.rayleigh.unique())
+    all_ras = list(ras)
+    if appendix:            # the final report's appendix: Ra = 1e10 and the cost panel (fig_solver_app)
+        ras = [r for r in ras if r > 1e9]
+    if regimes:
+        ras = [r for r in ras if any(np.isclose(r, q) for q in regimes)]
     grids = list(rolls)                                                   # finest first
     shade = dict(zip(grids, plt.get_cmap("Greys")(np.linspace(0.95, 0.35, len(grids)))))
-    target = f"CNextU-Net 100% {label}"
-    fig, axes = plt.subplots(1, len(ras) + 1, figsize=(FULL, 2.45),
-                             gridspec_kw={"width_ratios": [1] * len(ras) + [1.15]})
-    cn = STYLE["cnext_unet"]["color"]
+    # names in solver_comparison.csv, written before use_main_style() relabels the corrected AViT as "AViT"
+    source = {m: f"{name} 100% {label}" for m, name in SOLVER_SOURCE.items()}
+    target = source[SOLVER_REF]
+    ref_col = STYLE[SOLVER_REF]["color"]
+    if regimes and column:   # one column wide, the regimes stacked (report main text, owner 2026-12-08)
+        fig, axes = plt.subplots(len(ras), 1, figsize=(COL, 1.75 * len(ras) + 0.95), sharex=True)
+        axes = list(np.atleast_1d(axes))
+    elif regimes:
+        fig, axes = plt.subplots(1, len(ras), figsize=(FULL, 2.35), sharey=True)
+        axes = list(np.atleast_1d(axes))
+    elif appendix:
+        fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.6))
+        axes = list(axes)
+    else:
+        fig, grid2 = plt.subplots(2, 2, figsize=(FULL, 4.6))         # 2 x 2: three regimes, then the cost panel
+        axes = list(grid2.flat)
     for ax, ra in zip(axes, ras):
         for res, roll in rolls.items():
             g = roll[roll.rayleigh == ra].groupby("step").vrmse_mean.mean()
             g = g.replace([np.inf], np.nan)
             ax.plot(g.index, g.values, color=shade[res], lw=1.0)
-        g = pd.concat([t[t.rayleigh == ra].groupby("step").vrmse_mean.mean() for t in ours], axis=1).mean(axis=1)
-        ax.plot(g.index, g.values, color=cn, lw=2.0)
+        for m, ts in ours.items():
+            if not ts:
+                continue
+            g = pd.concat([t[t.rayleigh == ra].groupby("step").vrmse_mean.mean() for t in ts], axis=1).mean(axis=1)
+            ax.plot(g.index, g.values, color=STYLE[m]["color"], lw=2.0)
         for name, t in refs.items():
             g = t[t.rayleigh == ra].groupby("step").vrmse_mean.mean()
             ax.plot(g.index, g.values, **(RELEASED if name == "released" else PERSIST_LINE))
@@ -598,15 +676,31 @@ def solver(outputs: Path, runs: pd.DataFrame, comp: pd.DataFrame, match: pd.Data
         m = match[(match.rayleigh == ra) & (match.target == target)]
         mg = m.iloc[0].matching_grid if not m.empty else "none"
         sec = f" ({m.iloc[0].solver_seconds:.0f} s)" if mg != "none" else ""
-        ax.set_title(f"Ra = 1e{int(round(np.log10(ra)))}\nmatching grid: {mg}{sec}", fontsize=7.5)
-    axes[0].set_ylabel("Rollout VRMSE (10 rollouts)")
-    for ax in axes[1:len(ras)]:
-        ax.tick_params(labelleft=False)
-    # last panel: each grid's worst ratio to CNextU-Net over steps 1, 10, 30, against its cost
+        ax.set_title(f"Ra = 1e{int(round(np.log10(ra)))}: matching AViT: {mg}{sec}", fontsize=7.5)
+    if regimes:
+        for ax in (axes if column else axes[:1]):
+            ax.set_ylabel("Rollout VRMSE (10 rollouts)")
+        if column:
+            for ax in axes[:-1]:
+                ax.set_xlabel("")
+        handles = [Line2D([], [], color=shade[r], lw=1.2, label=r) for r in grids]
+        handles += [Line2D([], [], color=STYLE[m]["color"], lw=2.0, label=f"{STYLE[m]['label']} 100%, 4 h")
+                    for m, ts in ours.items() if ts]
+        handles += reference_handles()
+        legend(fig, handles, ncol=3 if column else 5)
+        fig.tight_layout()
+        return rf.save(fig, out, fig_name)
+    if appendix:
+        axes[0].set_ylabel("Rollout VRMSE (10 rollouts)")
+    else:
+        for ax in (axes[0], axes[2]):
+            ax.set_ylabel("Rollout VRMSE (10 rollouts)")
+        axes[1].tick_params(labelleft=False)
+    # last panel: each grid's worst ratio to AViT over steps 1, 10, 30, against its cost
     d = axes[-1]
-    ra_style = dict(zip(ras, (dict(color=INK, marker="o"), dict(color=MUTED, marker="s"),
-                              dict(color="#a8a7a3", marker="^"))))
-    for ra in ras:
+    ra_style = dict(zip(all_ras, (dict(color=INK, marker="o"), dict(color=MUTED, marker="s"),
+                                  dict(color="#a8a7a3", marker="^"))))
+    for ra in all_ras:     # the cost panel always shows every regime
         t = comp[(comp.source == target) & (comp.rayleigh == ra)]
         g = comp[(comp.kind == "solver") & (comp.rayleigh == ra)].sort_values("seconds_per_rollout")
         if t.empty or g.empty:
@@ -618,19 +712,21 @@ def solver(outputs: Path, runs: pd.DataFrame, comp: pd.DataFrame, match: pd.Data
         if (~fin).any():
             d.plot(g.seconds_per_rollout[~fin], np.full((~fin).sum(), 200.0), ls="none", ms=4, mfc="white",
                    **ra_style[ra])
-    d.axhline(1.0, color=cn, lw=1.4)
+    d.axhline(1.0, color=ref_col, lw=1.4)
     d.set_xscale("log")
     d.set_yscale("log")
     d.set_ylim(1e-2, 400)
     d.set_xlabel("Solver seconds per rollout")
-    d.set_ylabel("Solver / CNextU-Net VRMSE,\nworst of steps 1, 10, 30")
-    d.set_title("Each grid's accuracy\nagainst its cost", fontsize=7.5)
+    d.set_ylabel("Solver / AViT VRMSE,\nworst of steps 1, 10, 30")
+    d.set_title("Each grid's accuracy against its cost", fontsize=7.5)
     d.legend(loc="upper right", handlelength=1.5, fontsize=6.5)
     handles = [Line2D([], [], color=shade[r], lw=1.2, label=r) for r in grids]
-    handles += [Line2D([], [], color=cn, lw=2.0, label="CNextU-Net 100%, 4 h")] + reference_handles()
+    handles += [Line2D([], [], color=STYLE[m]["color"], lw=2.0, label=f"{STYLE[m]['label']} 100%, 4 h")
+                for m, ts in ours.items() if ts]
+    handles += reference_handles()
     legend(fig, handles, ncol=5)
     fig.tight_layout()
-    return rf.save(fig, out, "fig_solver")
+    return rf.save(fig, out, "fig_solver_app" if appendix else "fig_solver")
 
 
 # --- 7. uncertainty: calibration along the rollout -----------------------------------------------------------------
@@ -825,6 +921,41 @@ def noise(noise_t: pd.DataFrame, out: Path) -> list[str]:
            + [Line2D([], [], label="persistence", **PERSIST_LINE)])
     fig.tight_layout()
     return rf.save(fig, out, "fig_noise")
+
+
+def noise_main(noise_t: pd.DataFrame, out: Path) -> list[str]:
+    """Main-text version of fig_noise (a): one column, one-step VRMSE in developed convection against the input
+    noise, 100% models and persistence."""
+    if noise_t.empty:
+        return []
+    g = noise_t[(noise_t.window == "one_step") & (noise_t.group.astype(str) == "developed")]
+    sigmas = sorted(g.sigma.unique())
+    fig, ax = plt.subplots(figsize=(COL, 2.05))
+    models = [m for m in MAIN if m in set(g.family)]
+    for m in models:
+        gg = g[(g.family == m) & (g.fraction == 1.0)].sort_values("sigma")
+        ax.plot(gg.sigma, gg.vrmse, lw=1.3, **marker_kw(m, 1.0, 3.5))
+    gp = g[g.family == "persistence"].sort_values("sigma")
+    if not gp.empty:
+        ax.plot(gp.sigma, gp.vrmse, **PERSIST_LINE)
+    ax.set_xscale("symlog", linthresh=0.01)
+    ax.set_xticks(sigmas, [f"{v:g}" for v in sigmas])
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_xlim(-0.001, 0.25)
+    log_ticks(ax, [0.05, 0.1, 0.2, 0.3])
+    ax.set_xlabel(r"Input noise $\sigma$ (normalised units)")
+    ax.set_ylabel("One-step VRMSE, developed")
+    legend(fig, model_handles(models) + reference_handles(released=False), ncol=4)
+    fig.tight_layout()
+    return rf.save(fig, out, "fig_noise_main")
+
+
+def avit_main(visuals: Path, out: Path, rollout: str = "rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080") -> list[str]:
+    """Main-text showcase of The Well's AViT as released against the corrected AViT: buoyancy after 30 steps from
+    frame 80, 100% data, 4 h, seed 0, one column, stacked like the snapshot figure."""
+    rows = [("truth", "True flow", INK), ("avit", "AViT as\nreleased", "#7a7a7a"), ("avit_fixed", "AViT\ncorrected", AVIT_GREEN)]
+    return _stacked_snapshots(visuals / f"rollout_{rollout}__f100_4h_s0.npz", out, "fig_avit_main",
+                              W=COL, label_w=0.72, pw=2.23, gap=0.03, colorbar=True, fontsize=7.5, rows=rows)
 
 
 # --- 9. where each run's GPU time went, both fractions ------------------------------------------------------------
@@ -1022,8 +1153,10 @@ def released_snapshots(outputs: Path, out: Path, field: str = "buoyancy", steps:
 
 def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", threshold: float = 1.0,
              snapshot: str = "rollout_rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080__f100_4h_s0.npz",
-             step: int = 30) -> list[str]:
-    """Top: buoyancy after `step` rollout steps (100% data, seed 0): the true flow, AViT as released, the corrected
+             step: int = 30, rollouts_only: bool = False) -> list[str]:
+    """rollouts_only: the two rollout panels alone (fig_avit_fix_rollouts, the final report's appendix; the snapshots
+    are its main-text Fig. 2).
+    Top: buoyancy after `step` rollout steps (100% data, seed 0): the true flow, AViT as released, the corrected
     AViT. Bottom: (d) rollout VRMSE from frames 80 and 140 and (e) the fraction of all rollouts below VRMSE 1, both
     AViTs at both fractions with CNextU-Net and persistence for reference (four-hour checkpoints, seed mean)."""
     import json
@@ -1046,11 +1179,15 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
     x, y = x_grid(truth.shape[1], LX), gauss_nodes(truth.shape[2], LY)
     vmin, vmax = (float(v) for v in np.percentile(truth[:, :, 8:-8], [1, 99]))
 
-    fig = plt.figure(figsize=(FULL, 3.9))
-    gs = GridSpec(2, 1, figure=fig, height_ratios=[0.62, 1.0], hspace=0.55)
-    top, bottom = gs[0].subgridspec(1, 3, wspace=0.06), gs[1].subgridspec(1, 3, wspace=0.42)
+    if rollouts_only:
+        fig = plt.figure(figsize=(FULL, 2.45))
+        bottom = GridSpec(1, 3, figure=fig, wspace=0.42)
+    else:
+        fig = plt.figure(figsize=(FULL, 3.9))
+        gs = GridSpec(2, 1, figure=fig, height_ratios=[0.62, 1.0], hspace=0.55)
+        top, bottom = gs[0].subgridspec(1, 3, wspace=0.06), gs[1].subgridspec(1, 3, wspace=0.42)
     mesh = None
-    for j, (key, title) in enumerate((("truth", f"(a) true flow, step {step}"),
+    for j, (key, title) in enumerate([] if rollouts_only else(("truth", f"(a) true flow, step {step}"),
                                       ("avit", f"(b) AViT as released, step {step}"),
                                       ("avit_fixed", f"(c) AViT, attention corrected, step {step}"))):
         ax = fig.add_subplot(top[0, j])
@@ -1063,11 +1200,12 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
         for side in ax.spines.values():
             side.set_visible(False)
         ax.set_title(title, fontsize=7.5, pad=2)
-    cb = fig.colorbar(mesh, ax=[fig.axes[0], fig.axes[1], fig.axes[2]], orientation="horizontal", fraction=0.06,
-                      pad=0.04, aspect=60, shrink=0.45)
-    cb.set_label("Buoyancy $b$", fontsize=7)
-    cb.ax.tick_params(labelsize=6.5)
-    cb.outline.set_visible(False)
+    if not rollouts_only:
+        cb = fig.colorbar(mesh, ax=[fig.axes[0], fig.axes[1], fig.axes[2]], orientation="horizontal", fraction=0.06,
+                          pad=0.04, aspect=60, shrink=0.45)
+        cb.set_label("Buoyancy $b$", fontsize=7)
+        cb.ax.tick_params(labelsize=6.5)
+        cb.outline.set_visible(False)
 
     def curves(ts):
         dev = pd.concat([rf._clean(t)[rf._clean(t).start.isin(DEV_STARTS)].groupby("step").vrmse_mean.mean()
@@ -1095,10 +1233,11 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
         dev, km = curves([persist])
         a.plot(dev.index, dev.values, **PERSIST_LINE)
         b.step(np.arange(0, len(km) + 1), np.r_[1.0, km], where="post", **PERSIST_LINE)
-    a.set_title("(d) Rollout error from frames 80 and 140", loc="left")
+    pa, pb = ("(a)", "(b)") if rollouts_only else ("(d)", "(e)")
+    a.set_title(f"{pa} Rollout error from frames 80 and 140", loc="left")
     a.set_ylabel("Rollout VRMSE")
     a.set_ylim(0, 1.0)
-    b.set_title(f"(e) Rollouts below VRMSE {threshold:g}, all starts", loc="left", fontsize=7.5)
+    b.set_title(f"{pb} Rollouts below VRMSE {threshold:g}, all starts", loc="left", fontsize=7.5)
     b.set_ylabel("Fraction of rollouts")
     b.set_ylim(0, 1.03)
     for ax in (a, b):
@@ -1108,50 +1247,43 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
     handles += [Line2D([], [], label="persistence", **PERSIST_LINE)]
     fig.legend(handles=row_major(handles, 6), loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.01),
                columnspacing=1.1, handlelength=1.9)
+    if rollouts_only:
+        fig.subplots_adjust(left=0.07, right=0.99, top=0.9, bottom=0.27)
+        return rf.save(fig, out, "fig_avit_fix_rollouts")
     fig.subplots_adjust(left=0.07, right=0.99, top=0.95, bottom=0.17)
     return rf.save(fig, out, "fig_avit_fix")
 
 
-SCALING_MODELS = ("cnext_unet", "tfno", "avit_fixed", "avit")  # fitted: all but avit_fixed (two annealed points)
+SCALING_MODELS = ("cnext_unet", "tfno", "avit_fixed")  # fitted: all but avit_fixed (two annealed points); AViT as released left out (owner)
 
 
-def scaling_law(scaling: Path, out: Path) -> list[str]:
-    """(a) Validation loss at each annealed endpoint against the samples processed, with the best-fitting
-    L = E_m + B / D'^beta drawn for 10% (dashed) and 100% (solid) and its floor E_m (dotted, at the right edge);
-    (b) validation against training loss at the same endpoints (above the diagonal: fits seen windows better)."""
-    from rbbench.scaling import effective_data
+BUDGET_MS = {"20m": 2.6, "1h": 3.4, "1h_checkpoint": 3.4, "4h": 4.3}   # marker size by training length
 
-    cfg_p, prof_p = scaling / "configurations.csv", scaling / "profile.csv"
-    if not cfg_p.exists() or not prof_p.exists():
-        return []
-    cfg, prof = pd.read_csv(cfg_p), pd.read_csv(prof_p)
-    budget_ms = {"20m": 2.6, "1h": 3.4, "4h": 4.3}
-    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL, 2.7), gridspec_kw={"width_ratios": [1.35, 1]})
-    d_grid = np.geomspace(4.5e4, 2.2e7, 200)
+
+def scaling_points(scaling: Path) -> pd.DataFrame:
+    """The annealed endpoints of the what-limits-each-model test: core 4 h runs, dedicated 1 h runs and, where no
+    dedicated 1 h run exists, the 4 h runs' 1 h checkpoints; the 20-minute search runs are left out (owner,
+    2026-12-06)."""
+    cfg_p = scaling / "configurations.csv"
+    if not cfg_p.exists():
+        return pd.DataFrame()
+    cfg = pd.read_csv(cfg_p)
+    cfg = cfg[cfg.budget != "20m"]
+    ckpt_p = scaling / "checkpoint_points.csv"
+    if ckpt_p.exists():
+        cfg = pd.concat([cfg, pd.read_csv(ckpt_p)], ignore_index=True)
+    return cfg
+
+
+def _val_train_points(ax, cfg: pd.DataFrame) -> None:
     for m in SCALING_MODELS:
-        c = cfg[cfg.model == m]
-        if c.empty:
-            continue
-        st = STYLE[m]
-        p = prof[prof.model == m]
-        if not p.empty:
-            best = p.loc[p.rms_log.idxmin()]
-            for frac, unique in c.groupby("fraction")["unique"].first().items():
-                d_eff = effective_data(d_grid, unique, best.r_star)
-                a.plot(d_grid, best.e_m + best.b * d_eff ** (-best.beta), color=st["color"], lw=0.9,
-                       ls=FRAC_LS[frac], alpha=0.75)
-            a.plot([1.3e7, 2.2e7], [best.e_m] * 2, color=st["color"], lw=1.6, ls=":")
-        for r in c.itertuples():
-            a.plot(r.samples, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=budget_ms.get(r.budget, 3.5)))
-            b.plot(r.train_loss, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=budget_ms.get(r.budget, 3.5)))
-    a.set_xscale("log")
-    a.set_yscale("log")
-    a.set_xlabel("Training samples processed (20 min, 1 h, 4 h)")
-    a.set_ylabel("Validation loss (normalised MSE)")
-    a.set_title("(a) Loss against training samples")
-    log_ticks(a, [0.002, 0.003, 0.005, 0.01, 0.02, 0.03])
-    a.set_ylim(0.00115, 0.06)
-    lim = [0.0018, 0.032]
+        for r in cfg[cfg.model == m].itertuples():
+            ax.plot(r.train_loss, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=BUDGET_MS.get(r.budget, 3.5)))
+
+
+def _val_train_axes(b, title: str = "(b) Validation against training loss") -> None:
+    """Axes of the validation-against-training-loss panel: log axes, the diagonal val = train and val = 2 train."""
+    lim = [0.002, 0.026]
     b.plot(lim, lim, color=MUTED, lw=0.8)
     b.plot(lim, [2 * v for v in lim], color=MUTED, lw=0.8, ls=":")
     b.set_xscale("log")
@@ -1159,23 +1291,313 @@ def scaling_law(scaling: Path, out: Path) -> list[str]:
     b.set_ylim(lim)
     b.set_xlabel("Training loss (last 10% of the budget)")
     b.set_ylabel("Validation loss")
-    b.set_title("(b) Validation against training loss")
+    b.set_title(title)
     log_ticks(b, [0.003, 0.005, 0.01, 0.02])
     b.set_xticks([0.003, 0.005, 0.01, 0.02])
     b.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
     b.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    handles = model_handles([m for m in SCALING_MODELS if m in set(cfg.model)]) + fraction_handles()
-    handles += [Line2D([], [], color=MUTED, lw=1.6, ls=":", label="fitted floor $E_m$")]
-    legend(fig, handles, ncol=4)
-    fig.tight_layout()
-    # label the diagonals along their slope on the page (known only after layout)
+
+
+def _label_diagonals(b) -> None:
+    """Label the two diagonals along their slope on the page (known only after layout)."""
     p0, p1 = b.transData.transform([(0.003, 0.003), (0.02, 0.02)])
     angle = float(np.degrees(np.arctan2(p1[1] - p0[1], p1[0] - p0[0])))
     b.text(0.019, 0.0172, "val = train", color=MUTED, fontsize=6.5, rotation=angle, ha="center", va="top",
            rotation_mode="anchor")
     b.text(0.0062, 0.0131, "val = 2 train", color=MUTED, fontsize=6.5, rotation=angle, ha="center", va="bottom",
            rotation_mode="anchor")
+
+
+def _scaling_law_panels(a, b, cfg: pd.DataFrame) -> None:
+    """The two panels of fig_scaling: (a) validation loss against samples processed, (b) validation against
+    training loss (diagonals labelled after layout by `_label_diagonals`)."""
+    for m in SCALING_MODELS:
+        c = cfg[cfg.model == m]
+        if c.empty:
+            continue
+        st = STYLE[m]
+        for frac, g in c.sort_values("samples").groupby("fraction"):
+            if len(g) > 1:
+                a.plot(g.samples, g.val_loss, color=st["color"], lw=0.9, ls=FRAC_LS[frac], alpha=0.75)
+        for r in c.itertuples():
+            a.plot(r.samples, r.val_loss, ls="none", **marker_kw(m, r.fraction, ms=BUDGET_MS.get(r.budget, 3.5)))
+    _val_train_points(b, cfg)
+    a.set_xscale("log")
+    a.set_yscale("log")
+    a.set_xlabel("Training samples processed, millions (1 h, 4 h)")
+    a.set_xlim(1.5e5, 6.5e6)
+    a.set_xticks([2e5, 5e5, 1e6, 2e6, 5e6])
+    a.set_xticklabels(["0.2", "0.5", "1", "2", "5"])
+    a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    a.set_ylabel("Validation loss (normalised MSE)")
+    a.set_title("(a) Loss against training samples")
+    log_ticks(a, [0.003, 0.005, 0.01, 0.02])
+    a.set_ylim(0.0022, 0.03)
+    _val_train_axes(b)
+
+
+def scaling_law(scaling: Path, out: Path) -> list[str]:
+    """(a) Validation loss at each annealed endpoint against the samples processed, the endpoints of one model and
+    data fraction joined (10% dashed, 100% solid); (b) validation against training loss at the same endpoints
+    (above the diagonal: fits seen windows better). The fitted law of `rbbench.scaling` is not drawn (owner,
+    2026-12-06: the report keeps only the direct tests)."""
+    cfg = scaling_points(scaling)
+    if cfg.empty:
+        return []
+    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL, 2.7), gridspec_kw={"width_ratios": [1.35, 1]})
+    _scaling_law_panels(a, b, cfg)
+    handles = model_handles([m for m in SCALING_MODELS if m in set(cfg.model)]) + fraction_handles()
+    legend(fig, handles, ncol=5)
+    fig.tight_layout()
+    _label_diagonals(b)
     return rf.save(fig, out, "fig_scaling")
+
+
+def scaling_law_col(scaling: Path, out: Path) -> list[str]:
+    """fig_scaling drawn one column wide for the report's main text (owner, 2026-12-08): panels (a) and (b) stacked."""
+    cfg = scaling_points(scaling)
+    if cfg.empty:
+        return []
+    fig, (a, b) = plt.subplots(2, 1, figsize=(COL, 5.0), gridspec_kw={"height_ratios": [1, 1.05]})
+    _scaling_law_panels(a, b, cfg)
+    handles = model_handles([m for m in SCALING_MODELS if m in set(cfg.model)]) + fraction_handles()
+    legend(fig, handles, ncol=3)
+    fig.tight_layout(h_pad=1.2)
+    _label_diagonals(b)
+    return rf.save(fig, out, "fig_scaling_col")
+
+
+def presentation_time_vs_data(fc: pd.DataFrame, out: Path) -> list[str]:
+    """Final presentation, slide "Training Time Matters More than Data" (owner, 2026-12-06): one-step VRMSE over all
+    windows against the data fraction at 1 h and 4 h, drawn to sit beside the report's fig_scaling (same height)."""
+    if fc.empty:
+        return []
+    models = [m for m in MAIN if m in set(fc.model)]
+    fig, a = plt.subplots(figsize=(2.55, 2.7))
+    _scaling_panel(a, fc, models, "one_step_all", "One-step VRMSE", "One step, all windows",
+                   [0.1, 0.2, 0.5, 1])
+    rel, pers = reference_handles()
+    budgets = [Line2D([], [], color=MUTED, ls="-", marker="o", ms=3.5, mfc=MUTED, label="4 h"),
+               Line2D([], [], color=MUTED, ls="--", marker="o", ms=3.5, mfc="white", label="1 h")]
+    # matplotlib fills legend columns top to bottom: models and the released model left, budgets and persistence right
+    handles = model_handles(models) + [rel] + budgets + [pers, Line2D([], [], ls="none", label=" ")]
+    fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False, fontsize=6.5,
+               bbox_to_anchor=(0.55, 1.0), handlelength=1.8, columnspacing=0.8)
+    fig.tight_layout(rect=(0, 0, 1, 0.8))
+    return rf.save(fig, out, "fig_pres_time_vs_data")
+
+
+def presentation_val_train(scaling: Path, out: Path) -> list[str]:
+    """Final presentation, same slide: the report's Fig. 13b alone (validation against training loss), drawn by the
+    same code, with its legend (filled = 100% data, open = 10%; small marker = 1 h, large = 4 h)."""
+    cfg = scaling_points(scaling)
+    if cfg.empty:
+        return []
+    fig, b = plt.subplots(figsize=(2.9, 2.7))
+    _val_train_points(b, cfg)
+    _val_train_axes(b, "Validation against training loss")
+    handles = model_handles([m for m in SCALING_MODELS if m in set(cfg.model)]) + fraction_handles()
+    fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False, fontsize=6.5,
+               bbox_to_anchor=(0.55, 1.0), handlelength=1.8, columnspacing=0.8)
+    fig.tight_layout(rect=(0, 0, 1, 0.8))
+    _label_diagonals(b)
+    return rf.save(fig, out, "fig_pres_val_train")
+
+
+def _spread(values: list[float], gap: float) -> list[float]:
+    """Label positions (same units as `values`, in order) moved apart to at least `gap`, as little as possible."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    pos = [values[i] for i in order]
+    for _ in range(50):
+        for k in range(1, len(pos)):
+            if pos[k] - pos[k - 1] < gap:
+                mid = (pos[k] + pos[k - 1]) / 2
+                pos[k - 1], pos[k] = mid - gap / 2, mid + gap / 2
+    out = [0.0] * len(values)
+    for k, i in enumerate(order):
+        out[i] = pos[k]
+    return out
+
+
+def presentation_accuracy(fc: pd.DataFrame, out: Path) -> list[str]:
+    """Final presentation, "Main Result: AViT is the Most Accurate and Most Stable": a slope chart of test VRMSE in
+    developed convection at 100% data, 4 h (seed mean, fraction_comparison.csv), from one step ahead to 30 steps ahead
+    (rollouts from frame 80), for the three models, the released CNextU-Net and persistence. Log scale; values on the
+    left, values and names on the right, spread apart where lines end close together. Lower is better."""
+    if fc.empty:
+        return []
+    main = fc[(fc.budget == "4h") & (fc.fraction == 1.0)]
+    rows = [("avit_fixed", "AViT"), ("cnext_unet", "CNextU-Net"), ("tfno", "TFNO"),
+            ("released_cnext_unet", "Released"), ("persistence", "Persistence")]
+    style = {"avit_fixed": dict(color=AVIT_GREEN, ls="-"),
+             "cnext_unet": dict(color=STYLE["cnext_unet"]["color"], ls="-"),
+             "tfno": dict(color=STYLE["tfno"]["color"], ls="-"),
+             "released_cnext_unet": dict(color="#3d3c39", ls="--"),
+             "persistence": dict(color="#9c9b97", ls=":")}
+
+    def value(model, col):
+        src = main if model in MAIN else fc
+        return float(src[src.model == model][col].mean())
+
+    one = [value(m, "one_step_developed") for m, _ in rows]
+    thirty = [value(m, "rollout_step30_from80") for m, _ in rows]
+    # drawn at its printed size (0.44 of the slide's 5.51 in text width), so the fonts are what the audience sees
+    fig, ax = plt.subplots(figsize=(2.53, 1.45))
+    ax.set_yscale("log")
+    lo, hi = 0.03, 1.1
+    ax.set_ylim(lo, hi)
+    for (m, _), a1, a30 in zip(rows, one, thirty):
+        ax.plot([0, 1], [a1, a30], lw=1.5, marker="o", ms=3.5, zorder=3, **style[m])
+    # labels in log units, spread to the height of one 7 pt line
+    ax_h_in = 1.45 * 0.80
+    gap = np.log10(hi / lo) * (7.6 / 72) / ax_h_in
+    left = 10 ** np.array(_spread(list(np.log10(one)), gap))
+    right = 10 ** np.array(_spread(list(np.log10(thirty)), gap))
+    for (m, name), a1, a30, yl, yr in zip(rows, one, thirty, left, right):
+        c = style[m]["color"]
+        ax.text(-0.07, yl, f"{a1:.3f}", ha="right", va="center", fontsize=7, color=c)
+        ax.text(1.07, yr, f"{a30:.2f}  {name}", ha="left", va="center", fontsize=7, color=c)
+    ax.set_xlim(-0.42, 1.95)
+    ax.set_xticks([0, 1], ["1 step", "30 steps"])
+    ax.tick_params(axis="x", length=0, labelsize=8, pad=3)
+    ax.set_yticks([])
+    ax.minorticks_off()
+    ax.grid(False)
+    for s in ("left", "right", "top"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_bounds(0, 1)
+    ax.spines["bottom"].set_color("#d6d5d1")
+    fig.tight_layout(pad=0.15)  # the slide's caption names the metric and says lower is better
+    return rf.save(fig, out, "fig_pres_accuracy")
+
+
+SNAPSHOT_ROWS = [("truth", "True flow", INK), ("avit_fixed", "AViT", AVIT_GREEN),
+                 ("cnext_unet", "CNextU-Net", STYLE["cnext_unet"]["color"]), ("tfno", "TFNO", STYLE["tfno"]["color"])]
+
+
+def _stacked_snapshots(path: Path, out: Path, name: str, W: float, label_w: float, pw: float, gap: float,
+                       colorbar: bool, step: int = 30, fontsize: float = 8, rows: list | None = None) -> list[str]:
+    """Buoyancy of the true flow and of AViT (corrected), CNextU-Net and TFNO after `step` rollout steps, one panel
+    per row with the name on the left in the model's colour; drawn at its printed size W (in). One colour range for
+    all panels: the 1st to 99th percentile of the true field away from the walls (as fig_snapshots_fractions)."""
+    from rbbench.solver_grid import LX, LY, gauss_nodes, x_grid
+
+    if not path.exists():
+        return []
+    d = np.load(path)
+    k = [int(v) for v in d["steps"]].index(step)
+    rows = rows or SNAPSHOT_ROWS
+    truth = d["truth"][k, ..., 0]
+    x, y = x_grid(truth.shape[0], LX), gauss_nodes(truth.shape[1], LY)
+    vmin, vmax = (float(v) for v in np.percentile(d["truth"][..., 0][:, :, 8:-8], [1, 99]))
+    ph = pw * LY / LX
+    cbar_h = 0.42 if colorbar else 0.0
+    H = len(rows) * ph + (len(rows) - 1) * gap + cbar_h
+    fig = plt.figure(figsize=(W, H))
+    mesh = None
+    for i, (key, label, color) in enumerate(rows):
+        y0 = H - (i + 1) * ph - i * gap
+        ax = fig.add_axes((label_w / W, y0 / H, pw / W, ph / H))
+        mesh = ax.pcolormesh(x, y, d[key][k, ..., 0].T, shading="nearest", cmap="inferno", vmin=vmin, vmax=vmax,
+                             rasterized=True)
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        fig.text((label_w - 0.06) / W, (y0 + ph / 2) / H, label, ha="right", va="center", fontsize=fontsize,
+                 fontweight="bold", color=color)
+    if colorbar:
+        cax = fig.add_axes(((label_w + 0.15 * pw) / W, 0.27 / H, 0.7 * pw / W, 0.06 / H))
+        cb = fig.colorbar(mesh, cax=cax, orientation="horizontal")
+        cb.set_label("Buoyancy $b$", fontsize=7, labelpad=1.5)
+        cb.ax.tick_params(labelsize=6.5, length=2, pad=1)
+        cb.outline.set_visible(False)
+    else:
+        fig.text((label_w - 0.06) / W, 0.0, "brighter =\nwarmer", ha="right", va="bottom", fontsize=6,
+                 color=MUTED, linespacing=1.1)
+    return rf.save(fig, out, name, pdf_dpi=300)
+
+
+ROLLOUT_1E8 = "rayleigh_benard_Rayleigh_1e8_Prandtl_1__0__s080"
+
+
+def presentation_snapshots(visuals: Path, out: Path, rollout: str = ROLLOUT_1E8) -> list[str]:
+    """Final presentation, "Main Result" slide: 100% data, 4 h, seed 0, step 30; no colour bar (the slide compares
+    patterns), 2.865 in wide."""
+    return _stacked_snapshots(visuals / f"rollout_{rollout}__f100_4h_s0.npz", out, "fig_pres_snapshots",
+                              W=2.865, label_w=0.66, pw=2.17, gap=0.035, colorbar=False)
+
+
+def report_snapshots(visuals: Path, out: Path, rollout: str = ROLLOUT_1E8) -> list[str]:
+    """Final report, Fig. "What the predictions look like": 100% data, 4 h, seed 0, step 30, one column wide (owner,
+    2026-12-08; replaces the 10% / 100% figure there), with a colour bar."""
+    return _stacked_snapshots(visuals / f"rollout_{rollout}__f100_4h_s0.npz", out,
+                              f"fig_snapshots_f100_buoyancy_step30_{rollout}",
+                              W=COL, label_w=0.62, pw=2.33, gap=0.03, colorbar=True, fontsize=7.5)
+
+
+def presentation_noise_time(noise_t: pd.DataFrame, resource: pd.DataFrame, out: Path) -> list[str]:
+    """Final presentation, "CNextU-Net and TFNO Usecases": two bar charts (fig_pres_noise, fig_pres_time) for the three models at 100% data, 4 h.
+    (a) Error increase with noisy inputs: one-step developed VRMSE at sigma 0.2 over clean (seed mean,
+    noise_robustness.csv; x1.47 / x1.62 / x1.74 in the report). (b) Time for a 30-step forecast at batch 1 on one A100
+    (mean over the model's runs, resource_use.csv; 248 / 133-135 / 167-170 ms in the report). Lower is better in both."""
+    if noise_t.empty or resource.empty:
+        return []
+    g = noise_t[(noise_t.window == "one_step") & (noise_t.group.astype(str) == "developed")
+                & (noise_t.fraction == 1.0) & np.isclose(noise_t.sigma, 0.2)]
+    incr = {m: 100 * (float(g[g.family == m].ratio_to_clean.iloc[0]) - 1) for m in MAIN}
+    ms = {m: float(resource[resource.model == m].rollout_ms.mean()) for m in MAIN}
+    # Two separate figures, each drawn at its printed size (2.25 in), so the slide can put a clear gap between them.
+    x = np.arange(len(MAIN))
+    labels = [STYLE[m]["label"].replace(" (fixed)", "") for m in MAIN]
+    written = []
+    for name, vals, fmt, title in (
+            ("fig_pres_noise", incr, "+{:.0f}%", "Error increase with noisy inputs"),
+            ("fig_pres_time", ms, "{:.0f} ms", "Time for a 30-step forecast")):
+        fig, ax = plt.subplots(figsize=(2.25, 1.5))
+        v = [vals[m] for m in MAIN]
+        # the corrected AViT in the slides' AViT green (the deck has one AViT), not the report's "AViT (fixed)" purple
+        ax.bar(x, v, width=0.62, color=[AVIT_GREEN if m == "avit_fixed" else STYLE[m]["color"] for m in MAIN], zorder=2)
+        ax.grid(False)
+        for xi, vi in zip(x, v):
+            ax.text(xi, vi + 0.03 * max(v), fmt.format(vi), ha="center", va="bottom", fontsize=8, color=INK)
+        ax.set_xticks(x, labels)
+        ax.tick_params(axis="x", length=0, labelsize=7.5)
+        ax.set_ylim(0, 1.22 * max(v))
+        ax.set_yticks([])
+        for sp in ("left", "right", "top"):
+            ax.spines[sp].set_visible(False)
+        ax.set_title(title, fontsize=8.5, pad=4)
+        fig.tight_layout(pad=0.2)
+        written += rf.save(fig, out, name)
+    return written
+
+def lr_search(outputs: Path, out: Path) -> list[str]:
+    """Appendix: the learning-rate search as a line chart, one column wide (owner, 2026-12-08; was Table 10).
+    Validation VRMSE after 20 minutes of GPU training (seed 0, 10% data) against the learning rate, one line per model;
+    AViT was searched as released, so it takes the grey "AViT as released" style."""
+    path = outputs / "lr_search" / "lr_search.csv"
+    if not path.exists():
+        return []
+    d = pd.read_csv(path)
+    d = d[d.status == "complete"]
+    models = [m for m in ("cnext_unet", "tfno", "avit") if m in set(d.model)]
+    fig, ax = plt.subplots(figsize=(COL, 2.1))
+    for m in models:
+        g = d[d.model == m].sort_values("lr")
+        ax.plot(g.lr, g.val_vrmse, color=STYLE[m]["color"], marker=STYLE[m]["marker"], ms=4, lw=1.4)
+        best = g.loc[g.val_vrmse.idxmin()]
+        ax.annotate(f"{best.val_vrmse:.3f}", (best.lr, best.val_vrmse), textcoords="offset points", xytext=(5, -2),
+                    fontsize=6.5, color=INK, va="center")
+    ax.set_xscale("log")
+    lrs = sorted(d.lr.unique())
+    ax.set_xticks(lrs, [r"$10^{-4}$" if np.isclose(v, 1e-4) else r"$5\cdot10^{-4}$" if np.isclose(v, 5e-4)
+                        else r"$10^{-3}$" for v in lrs])
+    ax.minorticks_off()
+    ax.set_xlim(lrs[0] / 1.4, lrs[-1] * 1.6)
+    ax.set_xlabel("Learning rate")
+    ax.set_ylabel("Validation VRMSE")
+    legend(fig, model_handles(models), ncol=3)
+    fig.tight_layout()
+    return rf.save(fig, out, "fig_lr_search")
 
 
 def main() -> int:
@@ -1195,13 +1617,24 @@ def main() -> int:
     use_main_style()
     all_runs, runs = runs, main_runs(runs)
     written = (data_scaling(fc, out) + uq(summ, shifts, out) + uq_reliability(rel, cov_ra, out) + noise(noise_t, out)
-               + nusselt(nu, out) + correlation(corr, out) + scaling_law(find / "scaling", out))
+               + nusselt(nu, out) + correlation(corr, out) + scaling_law(find / "scaling", out)
+               + presentation_time_vs_data(fc, out) + presentation_val_train(find / "scaling", out)
+               + scaling_law_col(find / "scaling", out)
+               + presentation_noise_time(noise_t, resource, out) + presentation_accuracy(fc, out)
+               + presentation_snapshots(outputs / "visuals", out) + report_snapshots(outputs / "visuals", out)
+               + noise_main(noise_t, out) + lr_search(outputs, out))
     # drawn as in the mid-project report and reused unchanged by the final report (pipeline check, data supply,
     # physical system), so the final report needs only reports/figures/final/
-    written += rf.released_by_window(outputs, out) + rf.loader(outputs, out) + rf.system(outputs, out)
+    written += rf.released_by_window(outputs, out) + rf.loader(outputs, out) + rf.system(outputs, out) + rf.system(outputs, out, only_1e8=True)
     if not runs.empty:
         written += (accuracy_cost(fc, runs, resource, out) + test_by_window(outputs, runs, out, t_on)
-                    + onset_aligned(outputs, runs, out, t_on)
+                    + onset_aligned(outputs, runs, out, t_on) + onset_main(outputs, runs, out, t_on)
+                    + avit_main(outputs / "visuals", out)
+                    + solver(outputs, runs, comp, match, out, regimes=(1e6, 1e8), fig_name="fig_solver_main")
+                    + solver(outputs, runs, comp, match, out, regimes=(1e6, 1e8), fig_name="fig_solver_main_col",
+                             column=True)
+                    + solver(outputs, runs, comp, match, out, appendix=True)
+                    + avit_fix(outputs, all_runs, out, rollouts_only=True)
                     + rollouts(outputs, runs, out) + by_rayleigh(outputs, runs, nu, out, t_on)
                     + solver(outputs, runs, comp, match, out) + time_breakdown(runs, out)
                     + rf.spectra(outputs, runs, out, fraction=1.0, tag="100%, 4 h")

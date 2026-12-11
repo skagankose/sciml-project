@@ -1,14 +1,16 @@
 # Data–Compute Trade-offs in Neural PDE Forecasting
 
-This project (package `rbbench`, repository `well-rb-four-families`) compares how accurately and efficiently three
-neural-network families forecast Rayleigh–Bénard convection when training data and compute are limited. The models
-are CNextU-Net (convolutional), TFNO (spectral) and AViT (attention), all trained from scratch with The Well's
-implementations on its `rayleigh_benard` dataset (512 × 128, four fields).
+This project (Python package `rbbench`) compares how accurately and efficiently three neural-network families
+forecast Rayleigh–Bénard convection when training data and compute are limited. The models are CNextU-Net
+(convolutional), TFNO (spectral) and AViT (attention), all trained from scratch with The Well's implementations on
+its `rayleigh_benard` dataset (512 × 128, four fields).
 
-It is a graduate project for an ML-for-Science class (final report due 2026-12-11). The report is
-`reports/final_acl.tex` / `reports/final_acl.pdf` (two columns, ACL conference style; the earlier one-column
-version is in `reports/deprecated/`); every number in it is recorded, with its source, in
-`docs/report_notes.md`.
+It is a graduate project for EECS 221, Machine Learning for Science (final submission due 2026-12-13).
+
+* **Final report:** `reports/final_acl.pdf` (source `reports/final_acl.tex`, ACL two-column style). Every number in
+  it is recorded, with its source, in `docs/report_notes.md`.
+* **Slides:** `reports/presentation/final_presentation.pdf` (source `final_presentation.tex`, beamer).
+* **Data and checkpoints** are not in this repository; see [Data and checkpoints](#data-and-checkpoints).
 
 ## The study
 
@@ -75,7 +77,76 @@ The `smoke` command runs the real pipeline end to end on tiny models:
 8. persistence baseline;
 9. aggregation into tables and figures.
 
-## Reproducing the results
+## Data and checkpoints
+
+Neither the dataset nor any trained weights are in this repository.
+
+* **Dataset.** `rayleigh_benard` from The Well (Polymathic AI): 1,750 trajectories, 367 GB, with The Well's official
+  train / valid / test split (1,400 / 175 / 175 trajectories). It is downloaded with The Well's own tool, pinned
+  in the environment (`the_well` at commit `e63dec8`):
+
+  ```bash
+  export DATA_ROOT=/path/with/400GB/free     # files go to $DATA_ROOT/datasets/rayleigh_benard/
+  bash scripts/download_rb.sh train valid test   # runs `the-well-download`, retries, then verifies every file
+  ```
+
+  A split counts as complete when `$DATA_ROOT/datasets/rayleigh_benard/rbbench_complete_<split>.json` exists
+  (sizes against the remote, HDF5 opens, SHA-256 recorded). The files are served by the Flatiron Institute
+  (`https://sdsc-users.flatironinstitute.org/~polymathic/data/the_well/datasets/rayleigh_benard/`); The Well's code
+  and dataset card: <https://github.com/PolymathicAI/the_well>.
+* **The Well's released checkpoints** (used only as references and as the pipeline check, never to initialise
+  training): `polymathic-ai/UNetConvNext-rayleigh_benard` and `polymathic-ai/TFNO-rayleigh_benard` on Hugging Face.
+  `rbbench` downloads them itself at pinned revisions and checks their SHA-256 (`src/rbbench/released.py`).
+* **Our trained checkpoints** (12 core runs plus the 4 corrected-AViT runs) are not published; every run can be retrained from the committed task manifests below.
+* **The 10% subset, the evaluation cohort and the onset frames** are committed in `tasks/` (they need no data to
+  read), so runs use exactly the trajectories of the report.
+
+## Running the main experiments on one GPU
+
+The commands below run one core experiment on any machine with an 80 GB A100-class GPU (CNextU-Net needs about
+61 GB at batch 64) and the data above, without Slurm. The core study is the 12 rows of `tasks/train.jsonl` (3 models × 10% / 100%
+data × seeds 0 / 1; rows 0–3 CNextU-Net, 4–7 TFNO, 8–11 AViT as released) plus the 4 rows of
+`tasks/train_avit_fixed.jsonl` (the corrected AViT, the report's "AViT"). Each run trains for 4 h of GPU time and
+saves its 1 h and 4 h checkpoints.
+
+```bash
+# environment (Linux + CUDA)
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-cuda.txt          # torch 2.8.0 + CUDA 12.8 (separate call: its own index URL)
+pip install -r requirements-common.txt        # exact pins, incl. The Well at commit e63dec8
+pip install -e . --no-deps
+export DATA_ROOT=/path/to/the_well OUTPUT_ROOT=$PWD/outputs
+
+# once: dataset audit (needed by the evaluation's physics checks)
+python -m rbbench inspect-dataset --out outputs/audit/dataset_audit.json
+
+# pipeline check: The Well's released checkpoints through our pipeline against the published VRMSE (a few GPU-hours)
+python -m rbbench eval-released --device cuda
+
+# train one run, e.g. the corrected AViT on 100% of the data, seed 0 (4 h of GPU time; resumable)
+python -m rbbench train-task --manifest tasks/train_avit_fixed.jsonl --task-index 2 --device cuda \
+    --resume-if-present --skip-if-complete
+
+# evaluate its 1 h and 4 h checkpoints on the test cohort (one step, 30-step rollouts, spectra, Nusselt)
+python -m rbbench eval-task --manifest tasks/train_avit_fixed.jsonl --task-index 2 --device cuda \
+    --cohort tasks/eval_cohort.json --audit outputs/audit/dataset_audit.json
+
+# baselines: persistence, and the released CNextU-Net through the same evaluation
+python -m rbbench eval-baseline --device cuda --cohort tasks/eval_cohort.json --audit outputs/audit/dataset_audit.json
+python -m rbbench eval-baseline --released cnext_unet --device cuda \
+    --cohort tasks/eval_cohort.json --audit outputs/audit/dataset_audit.json
+
+# tables and figures (no GPU, no data needed once outputs/ exists)
+python -m rbbench aggregate --tasks tasks/train.jsonl tasks/train_avit_fixed.jsonl \
+    --tables outputs/tables --figures outputs/figures
+```
+
+Training refuses to start from a git tree with uncommitted changes, so a run's id and configuration always match a
+commit (`--allow-dirty` overrides this for experiments). The numerical-solver baseline needs a separate Dedalus
+environment (`cluster/setup_dedalus.sh`, `scripts/solver_rollouts.py`, `rbbench eval-solver`); see
+`cluster/README.md` section 7.
+
+## Reproducing the results (as run on UCI HPC3)
 
 1. **Runs (UCI HPC3).** Training, evaluation and every other job run on HPC3 under Slurm. `cluster/README.md` is the
    step-by-step runbook: environment, data download and audit (sections 1–3), the pipeline check (3b), the
@@ -98,8 +169,13 @@ The `smoke` command runs the real pipeline end to end on tiny models:
    ```
 
    `bash reports/sync_figures.sh` runs the last two, plus the mid-project figures.
-5. **Report:** `cd reports && tectonic --keep-logs final_acl.tex` (`acl.sty`, `acl_natbib.bst` and
-   `final_acl.bib` are in `reports/`, and tectonic runs BibTeX).
+5. **Report and slides** (pdfLaTeX, as on Overleaf; `acl.sty`, `acl_natbib.bst` and `final_acl.bib` are in
+   `reports/`):
+
+   ```bash
+   cd reports && pdflatex final_acl && bibtex final_acl && pdflatex final_acl && pdflatex final_acl
+   cd presentation && pdflatex final_presentation && pdflatex final_presentation
+   ```
 
 ## Commands
 
@@ -145,7 +221,7 @@ docs/      report_notes (every result), final_plan, decisions, methodology, arch
            results schema, abstract alignment
 reports/   final_acl.tex / final_acl.pdf (final report, two columns, ACL style) with its figures in figures/final/;
            earlier_submissions/ (the abstract, the mid-project report and its check-in PDF, with their figures);
-           deprecated/ (the one-column final report)
+           presentation/ (final slides); deprecated/ (the one-column final report)
 ```
 
 Project status, the gates between phases and the full progress log are in `AGENTS.md`; design decisions in

@@ -29,3 +29,6 @@ reports/**/*.toc
 reports/**/*.synctex.gz
 reports/**/*.blg
 reports/**/*.bbl
+reports/**/*.nav
+reports/**/*.snm
+reports/presentation/qa_prep.*

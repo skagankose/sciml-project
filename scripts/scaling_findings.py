@@ -107,6 +107,38 @@ def checkpoint_contrasts() -> pd.DataFrame:
     return g
 
 
+def checkpoint_points(pairs: tuple[tuple[str, float], ...] = (("avit_fixed", 0.1), ("avit_fixed", 1.0),
+                                                           ("tfno", 1.0))) -> pd.DataFrame:
+    """The 1 h checkpoint of each 4 h run as a point for fig_scaling, for (model, fraction) pairs without a dedicated
+    1 h run (the corrected AViT at both fractions, TFNO at 100%; owner, 2026-12-06): samples and validation loss at the 1 h milestone, and the training loss over the last 10% of
+    that hour (learning rate still ~85% of its peak, so not annealed). Seed means per model and fraction."""
+    rows = []
+    for manifest in ("train", "train_avit_fixed"):
+        for line in (REPO / "tasks" / f"{manifest}.jsonl").read_text().splitlines():
+            r = json.loads(line)
+            if (r["model"], float(r["fraction"])) not in pairs:
+                continue
+            p = REPO / "outputs" / "runs" / r["run_id"] / "train_metrics.csv"
+            if not p.exists():
+                continue
+            m = pd.read_csv(p)
+            ms = m[m.event == "milestone_1h"]
+            if ms.empty:
+                continue
+            last = ms.iloc[-1]
+            budget = float(last.train_seconds)
+            tail = m[(m.event == "train") & (m.train_seconds >= TRAIN_TAIL * budget) & (m.train_seconds <= budget + 1)]
+            rows.append(dict(model=r["model"], fraction=float(r["fraction"]), seed=r["seed"], budget="1h_checkpoint",
+                             samples=float(last.samples_seen), val_loss=float(last.val_loss),
+                             train_loss=float(tail.loss.mean()), train_batches=len(tail)))
+    d = pd.DataFrame(rows)
+    if d.empty:
+        return d
+    return (d.groupby(["model", "fraction", "budget"], as_index=False)
+            .agg(samples=("samples", "mean"), val_loss=("val_loss", "mean"), train_loss=("train_loss", "mean"),
+                 seeds=("seed", "count")))
+
+
 def solver_floor(outputs: Path) -> pd.DataFrame:
     """Step-1 VRMSE of the Dedalus restart on the data's own grid against our best CNextU-Net (100% / 4 h)."""
     p = outputs / "findings" / "solver_comparison.csv"
@@ -182,7 +214,7 @@ def main(outputs: Path | None = None, out: Path | None = None) -> list[str]:
                   .agg(lambda s: np.log(s.max() / s.min()) if len(s) > 1 else np.nan).dropna())
     tables = {
         "endpoints": ep, "configurations": cfg, "contrasts": contrasts(cfg), "gaps": gaps(cfg),
-        "checkpoint_contrasts": checkpoint_contrasts(),
+        "checkpoint_contrasts": checkpoint_contrasts(), "checkpoint_points": checkpoint_points(),
         "profile": pd.concat(profiles.values(), ignore_index=True) if profiles else pd.DataFrame(),
         "profile_without_20m": (pd.concat(profiles_no20.values(), ignore_index=True)
                                 if profiles_no20 else pd.DataFrame()),

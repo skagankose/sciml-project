@@ -1520,3 +1520,7 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     out; the AI statement edited; two \newpage.
   * With the owner's \newpage before the check-in response, that response and the AI statement are on page 9; the owner
     will recover the space. 23 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, two wording slips in the owner's new text fixed (owner): Heat Transport "a
+  detailed comparison of the Nusselt-number predictions at each Rayleigh number", Table 6 "It is the slowest to run".
+  Committed with the owner's edit that comments out the Section 3.3 solver time-step sentence again and names the
+  CNextU-Net and TFNO matches in the Appendix E pointer. 23 pages, clean build.

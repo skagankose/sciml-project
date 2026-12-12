@@ -497,7 +497,7 @@ Additionally, Fig.~\ref{fig:avitmain} shows the same rollout for The Well's AViT
 \textbf{Heat Transport.} The Nusselt number measures the heat carried across the layer relative to pure conduction
 and is the main physical quantity of interest in Rayleigh--B\'enard convection. We averaged it over each 30-step
 rollout from developed flow and compared it with the true value. The median error is 5--7\% for AViT, 20--21\% for
-TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (Table~\ref{tab:rollout}). Appendix~\ref{app:nusselt} provides a detailed comparison for Nusselt numbers predictions in various Rayleigh numbers. A low pointwise error does not guarantee
+TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (Table~\ref{tab:rollout}). Appendix~\ref{app:nusselt} provides a detailed comparison of the Nusselt-number predictions at each Rayleigh number. A low pointwise error does not guarantee
 the right physics, since CNextU-Net is second of our models in VRMSE but last in heat transport.
 
 \textbf{Limits of Each Model} (Table~\ref{tab:scalinglaw}). To find out whether data, training time or the
@@ -547,8 +547,10 @@ data, from the models' last input frame on six grids from $512\times128$ down to
 regime. For each regime we report the coarsest grid that is as accurate as AViT at steps 1, 10 and 30. At
 $\mathrm{Ra}=10^6$ the $128\times32$ grid already matches AViT and is 99 times more accurate at step 30, at about three
 times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full $512\times128$ grid matches AViT and costs about 95 times as much per forecast as AViT. At $\mathrm{Ra}=10^{10}$ no grid matches AViT, and even the full grid is 1.2--1.8
-times less accurate at every step. Our solver's time step, however, is up to 128 times larger than that of the code
-that generated the data, which may contribute to this. More details are shared in Appendix~\ref{app:solver}. 
+times less accurate at every step. 
+% Our solver's time step, however, is up to 128 times larger than that of the code
+% that generated the data, which may contribute to this. 
+More details, together with the matches for CNextU-Net and TFNO are in Appendix~\ref{app:solver}. 
 % Our solver's time step limits this comparison, however, so Appendix~\ref{app:solver}
 % discusses it, together with the matches for CNextU-Net and TFNO.
 
@@ -581,7 +583,7 @@ both data fractions (0.0447 and 0.0425, 11--13\% below CNextU-Net), and 92--96\%
 (Table~\ref{tab:rollout}). Trained on 10\% of the data, it outperforms the other models trained on 100\% (0.0447
 against 0.0489 and 0.107), and it already leads after one hour. \\ \addlinespace[3pt]
 CNextU-Net & Most robust to noisy inputs & Its error grows by a factor of 1.47 at $\sigma=0.2$, compared with 1.62
-for TFNO and 1.68--1.74 for AViT. It is slowest to run and needs the most training memory (61\,GB, against 49\,GB for TFNO and
+for TFNO and 1.68--1.74 for AViT. It is the slowest to run and needs the most training memory (61\,GB, against 49\,GB for TFNO and
 9\,GB for AViT). \\ \addlinespace[3pt]
 TFNO & Fastest single forecast & A 30-step forecast takes 133--135\,ms, compared with 167--170\,ms for AViT and
 248\,ms for CNextU-Net, but TFNO has the largest one-step error (0.107--0.111). \\ \addlinespace[3pt]

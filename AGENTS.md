@@ -1559,3 +1559,10 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
 * 2026-12-11: `reports/final_acl.tex`, Fig. 10 (`fig_avit_fix_rollouts`, Appendix A.2) redrawn with its two panels at
   equal width (owner): `avit_fix(rollouts_only=True)` uses a 1 x 2 grid (was 2/3 and 1/3), panel (a)'s title at 7.5 pt
   like (b). The slides' `fig_avit_fix` is unchanged. 21 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, appendix pointers checked (owner): every main-text pointer leads to a section
+  that holds what it promises; "every model beats persistence from 17-24 frames before onset" recomputed from Fig. 15(a)'s
+  curves (AViT -23/-24, CNextU-Net -21, TFNO -18, released -17). Two wording fixes: check-in (4) "developed level, as
+  defined in Section 2", and the spectra pointer without "as well". Committed with the owner's edits (solver setup
+  pointer, "In addition to these"). With those edits the AI statement's last two lines spill onto page 9, so the
+  References start in page 9's right column and the report is 22 pages; the two fixes alone do not change the layout
+  (checked by building without them). Owner to recover the line.

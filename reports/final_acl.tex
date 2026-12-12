@@ -217,7 +217,7 @@ equals the last input frame. It costs nothing, so a model is worth its training 
 persistence. The second is The Well's released \emph{CNextU-Net}, trained on all the data for 12 hours on an H100,
 which shows what this architecture reaches with a much longer schedule. In addition, we run a numerical solver
 from the networks' last input frame, on the full grid and on coarser grids, to find the cost at which a classical
-method matches the networks. (Appendix~\ref{app:solver} gives its detailed setup.)
+method matches the networks. (Appendix~\ref{app:solver} gives the detailed setup.)
 
 
 \textbf{Evaluation and VRMSE.} The main error measure is The Well's variance-scaled root mean squared error (VRMSE).
@@ -361,7 +361,7 @@ CNextU-Net and about 0.11 for TFNO. Even when trained on only 10\% of the data (
 other two models trained on all of it. TFNO's larger error is most likely architectural. Its Fourier layers keep only the coarsest modes
 ($|k_x|\le12.6$), whereas most of the change from one frame to the next occurs at finer scales, so its forecasts are
 too smooth, as the blurred plumes in Fig.~\ref{fig:snapshots} show. (Appendix~\ref{app:spectrum} gives the energy
-spectra as well.)
+spectra.)
 % and Appendix~\ref{app:scaling} in the training and validation losses). 
 Finally, ten times more data lowers the
 developed-convection error by only 3--5\%, whereas four hours of training instead of one lowers it by up to 35\%.
@@ -611,7 +611,7 @@ separately.
 
 \textbf{Further Results.} Sections~\ref{sec:results} and~\ref{sec:robust} already report three negative results.
 More data helped little, TFNO remained the least accurate model because of its Fourier modes, and at $\mathrm{Ra}=10^6$ a coarse solver grid beat
-every network. In addition these, no model beats persistence on average during onset. Copying
+every network. In addition to these, no model beats persistence on average during onset. Copying
 a nearly still frame is almost exact there, whereas the models' velocity errors are large relative to the tiny
 variation of the velocity. During onset their velocity VRMSE is 0.38--0.99 against about 0.20 for persistence, while
 on buoyancy they still beat persistence (0.025--0.038 against 0.058). 
@@ -668,7 +668,7 @@ Nusselt number is compared with the truth for each Rayleigh number in Section~\r
 table in Appendix~\ref{app:nusselt}. (3) No full-length TFNO was trained. Appendix~\ref{app:tfno} documents the
 released TFNO's error, and the released CNextU-Net is the full-data reference. (4) Instead of a fixed frame 50, the onset
 cut is set dynamically for each trajectory, at the first frame where its kinetic energy reaches 10\% of its
-developed level in Section~\ref{sec:setup}. The fixed cut at frame 50 is kept as a check in Table~\ref{tab:onsetsplit}
+developed level, as defined in Section~\ref{sec:setup}. The fixed cut at frame 50 is kept as a check in Table~\ref{tab:onsetsplit}
 and changes no ranking. (5) Physical-field VRMSE is the main metric, and
 the paper protocol is used only for comparisons with the paper and Appendix~\ref{app:metrics} compares the two.
 

@@ -113,17 +113,15 @@
 \twocolumn % back to two columns; no title block here, since the cover carries the title and author
 
 \begin{abstract}
-Neural networks offer fast surrogates for costly numerical flow simulations, but their practical value depends on the accuracy they can achieve with limited training data and compute—a question that single-budget benchmarks leave unanswered. To address this gap, we compare CNextU-Net, TFNO and AViT on forecasting
-Rayleigh--B\'enard convection when trained on 10\% or 100\% of the training trajectories for one or four hours on one
-GPU. Our main findings are the following. (1) The Well's code contains two errors. Its released TFNO was trained
+Neural networks offer fast surrogates for costly numerical flow simulations, but their practical value depends on the accuracy they can achieve with limited training data and compute. The Well~\cite{ohana2024well}, a major benchmark for neural forecasting of physical systems, evaluates architectures under a single large training budget, leaving their performance under resource constraints unclear. To address this gap, we compare three model families evaluated in The Well that are CNextU-Net, TFNO and AViT, for forecasting Rayleigh--B\'enard convection using 10\% or 100\% of the training trajectories and one or four hours of training on a single GPU. Our main findings are the following. (1) The Well's code contains two errors. Its released TFNO was trained
 without its Fourier layers, and its 2-D AViT attends along only one axis. (2) Once corrected, AViT is the most
 accurate and most stable model at both budgets and both data fractions, and trained on 10\% of the data it
 outperforms the other two families trained on all of it. (3) Errors during the onset of convection
 dominate averages over all forecast windows and can reverse rankings, so we report onset and developed convection
 separately. (4) Four hours of training instead of one reduce the error
-by up to 35\%, whereas ten times more data reduce it by only 3--5\%. (5) A numerical solver on a coarse grid matches the best network at $\mathrm{Ra}=10^6$ for about three
-times its cost per forecast, but at $\mathrm{Ra}=10^8$ only the full grid does, at about 95 times its cost.
-(6) CNextU-Net is the most robust to noisy inputs, and TFNO gives the fastest single forecast.\footnote{The code to reproduce all results is available at \url{https://github.com/skagankose/sciml-project}.}
+by up to 35\%, whereas ten times more data reduce it by only 3--5\%.
+(5) CNextU-Net is the most robust to noisy inputs, and TFNO gives the fastest single forecast.\footnote{The code to reproduce all results is available at \url{https://github.com/skagankose/sciml-project}.} (6) A numerical solver on a coarse grid matches the best network at $\mathrm{Ra}=10^6$ for about three
+times its cost per forecast, but at $\mathrm{Ra}=10^{10}$ not even the full grid matches to AViT's performance.
 \end{abstract}
 
 \section{Introduction}
@@ -142,12 +140,11 @@ called rollouts, feed each prediction back as input.
 
 % \textbf{Physical system.}
 Rayleigh--B\'enard convection (Fig.~\ref{fig:system}) is a horizontal fluid layer heated from below and cooled from
-above, and a standard test problem for turbulence and heat transport. When buoyancy overcomes viscous and thermal
-damping, warm plumes rise and cold plumes sink. We use The Well's two-dimensional configuration, with buoyancy $b$
+above, and a standard test problem for turbulence and heat transport. We use The Well's two-dimensional configuration, with buoyancy $b$
 (the temperature variable), velocity $(u,w)$ and pressure $p$ in a $4\times1$ domain that is periodic in $x$ and
 bounded by a hot bottom wall ($b=1$) and a cold top wall ($b=0$). The Rayleigh number $\mathrm{Ra}$ measures the
 strength of the buoyancy forcing relative to viscous and thermal damping, and the Prandtl number $\mathrm{Pr}$ the
-diffusion of momentum relative to that of heat~\cite{ohana2024well,wellrb}. Each simulation starts from a fluid at
+diffusion of momentum relative to that of heat. Each simulation starts from a fluid at
 rest, so every trajectory has an \emph{onset} phase, in which convection develops, followed by a \emph{developed}
 phase of sustained convection.
 
@@ -159,13 +156,13 @@ $\mathrm{Pr}=1$. Hot plumes rise from the heated bottom wall and cold plumes sin
 \label{fig:system}
 \end{figure*}
 
-\textbf{Data.} We used the \emph{rayleigh\_benard} dataset of The Well~\cite{ohana2024well,wellrb}. It contains 1,750
+\textbf{Data.} We used the \emph{rayleigh\_benard} dataset of The Well~\cite{wellrb}. It contains 1,750
 trajectories (367\,GB), 50 in each of 35 regimes that combine five Rayleigh numbers from $10^6$ to $10^{10}$ with
 seven Prandtl numbers from 0.1 to 10. Each trajectory starts from rest with a slightly perturbed buoyancy profile and
 contains 200 frames of the four fields on a $512\times128$ grid, spaced 0.25 simulation time units apart. We kept The
 Well's official split by trajectory, with 1,400 trajectories for training, 175 for validation and 175 for testing
 (40, 5 and 5 per regime). Models were trained either on the full training split or on a 10\% subset of 140
-trajectories (4 per regime). This subset, listed in our repository, was drawn once and shared by every model. All models were
+trajectories (4 per regime). This subset, was drawn once and shared by every model. All models were
 evaluated on the full test split.
 
 \textbf{Models.} We used The Well's own implementations of the three models (Table~\ref{tab:models}) and trained
@@ -178,7 +175,7 @@ mixes information between its patches only along $y$ and never along $x$, so eac
 predicted from itself alone. We found this error during the study and reported it
 (\href{https://github.com/PolymathicAI/the_well/issues/111}{issue~\#111}). We corrected it by running the second
 attention pass along $x$, which changes no parameter. Throughout this report, AViT refers to this corrected model.
-Appendix~\ref{app:avit} compares it with The Well's AViT as released, trained with the same recipe.
+Appendix~\ref{app:avit} compares it with The Well's AViT as released, both trained from scratch.
 
 \begin{table}[tp]
 \centering\footnotesize
@@ -237,7 +234,7 @@ Our main metric is VRMSE computed on the fields as stored, which we call the \em
 paper instead first rescales each field by its standard deviation over the training set, which we call the
 \emph{paper-protocol VRMSE}. During onset this rescaling makes $\varepsilon$ negligible and the scores much larger,
 so we use the paper protocol only when comparing with the paper. Table~\ref{tab:test} gives both.
-Appendix~\ref{app:metrics} compares these two metrics for the released CNextU-Net. For rollouts we also report the \emph{failure horizon}, the first step at which VRMSE exceeds
+More detailed comparison for these two metrics is made in Appendix~\ref{app:metrics}. For rollouts we also report the \emph{failure horizon}, the first step at which VRMSE exceeds
 1, 2 or 5, and the fraction of rollouts that stay below each threshold through step 30. This fraction reveals
 rollouts that fail badly, which a mean error alone can hide. Above 1 a forecast says less than the target's spatial mean; a realistic flow with displaced plumes already scores about $\sqrt{2}$, so 2 and 5 mark amplitude errors and breakdown.
 
@@ -276,7 +273,15 @@ is close to that of persistence (0.193 against 0.229). A matching benchmark scor
 therefore hid a model that does not work as designed. The error has since been fixed upstream, and our TFNO uses the
 fixed code.
 
-\begin{figure}[b]
+\textbf{The Well's AViT as Released} (Fig.~\ref{fig:avitmain}). Because its second attention pass runs along the wrong
+axis, The Well's 2-D AViT predicts each 16-pixel strip on its own, and its rollouts break
+up into vertical strips. Correcting this single line turns it from the least stable model into the most stable one. We observed that the correction lowers both the one-step and the rollout error after 30 steps.
+% With 100\% of the data and four hours of training, the correction lowers the one-step error in developed convection
+% from 0.064 to 0.043 and the error after 30 steps from frame 80 from 0.83 to 0.34. It also raises the share of
+% rollouts that stay below VRMSE 1 from 61\% to 96\%.
+
+% [H]: exactly here, after the AViT paragraph and before Section 3.2 (owner, 2026-12-11)
+\begin{figure}[H]
 \centering
 \figureorpending{fig_avit_main.pdf}{width=\columnwidth}
 \caption{Buoyancy after 30 rollout steps from frame 80 ($\mathrm{Ra}=10^8$, $\mathrm{Pr}=1$) for The Well's AViT
@@ -284,13 +289,6 @@ as released and the corrected AViT, both trained on 100\% of the data for four h
 the true flow.}
 \label{fig:avitmain}
 \end{figure}
-
-\textbf{The Well's AViT as Released} (Fig.~\ref{fig:avitmain}). Because its second attention pass runs along the wrong
-axis, The Well's 2-D AViT predicts each 16-pixel strip on its own, and its rollouts break
-up into vertical strips. Correcting this single line turns it from the least stable model into the most stable one. We observed that the correction lowers both the one-step and the rollout error after 30 steps.
-% With 100\% of the data and four hours of training, the correction lowers the one-step error in developed convection
-% from 0.064 to 0.043 and the error after 30 steps from frame 80 from 0.83 to 0.34. It also raises the share of
-% rollouts that stay below VRMSE 1 from 61\% to 96\%.
 
 % Table 3 is defined here, not after Section 3.1, so it lands on the page after Table 2 / Fig. 2 (owner, 2026-12-06).
 \begin{table*}[b]

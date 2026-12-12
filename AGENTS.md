@@ -1492,3 +1492,9 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   time over data (up to 35% against 3-5%) and (3) onset (61-87% of each network's all-window mean; report the phases
   separately). Also fixed a stray hyphen ("onward-.") in the onset paragraph. Main text ends at the bottom of page 8;
   22 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, Fig. 2 (`fig:avitmain`, AViT as released vs corrected) is now an `[H]` float
+  right after "The Well's AViT as Released" paragraph, so it sits between that paragraph and Section 3.2 (page 3,
+  right column) (owner). Committed with the owner's edits: the abstract rewritten (with Ra = 1e10 in finding 6) and
+  Section 3.1's two paragraphs shortened. The main text ends on page 8; 22 pages, clean build. Wording left for the
+  owner: "matches to AViT's performance" and "that are CNextU-Net" (abstract); a missing full stop and verb in
+  "Table 2) Details of pipeline check described in Appendix A" (Section 3.1).

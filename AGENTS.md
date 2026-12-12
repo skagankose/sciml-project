@@ -1507,3 +1507,16 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   * Impact of More Data: the 1.32 -> 1.28 sentence shortened with the same numbers, to keep 8 pages.
   * Checked every abstract finding against Sections 3.1-3.4; notes in the reply. Main text ends on page 8; 22 pages,
     clean build.
+* 2026-12-11: `reports/final_acl.tex` (owner):
+  * Section 3.3: after the Ra 1e10 solver result, a sentence says our solver's time step is up to 128 times larger
+    than the data generator's, which may contribute.
+  * Table 6's solver row now ends with Ra 1e10 ("not even the full grid matches AViT"), as in the abstract, instead of
+    Ra 1e8.
+  * The owner's save had undone the previous commit's wording fixes (stale editor buffer), so they were re-applied:
+    namely, matches AViT, "Table 2). Appendix A describes...", the full stop before the spectra sentence,
+    Additionally, Appendix G, finding (4) in developed convection, and the shorter 1.32 -> 1.28 sentence.
+  * Committed with the owner's own edits: Heat Transport points to Appendix D.5 instead of the per-Ra sentence;
+    Table 6 CNextU-Net row shortened; "What Did Not Work" renamed "Beyond Successful Results" with item (b) commented
+    out; the AI statement edited; two \newpage.
+  * With the owner's \newpage before the check-in response, that response and the AI statement are on page 9; the owner
+    will recover the space. 23 pages, clean build.

@@ -1546,3 +1546,11 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
     Developed Convection", Section 3.4 "Summary of Findings", "Fourier neural operator" in Table 1.
   * 21 pages, main text ends on page 8, no overfull boxes or undefined references. Backup: scratchpad
     `final_acl_before_final_review.tex`.
+* 2026-12-11: `reports/final_acl.tex`, solver figures swapped (owner): the main-text Fig. 7 (`fig_solver_main_col`) now
+  shows Ra = 1e8 and 1e10 (was 1e6 and 1e8), and the appendix figure (`fig_solver_app`) shows Ra = 1e6 with the cost
+  panel (was 1e10). `scripts/final_figures.py`: `solver(regimes=(1e8, 1e10))` for both main variants, the appendix
+  filter `r < 1e7`; only the three solver figures were redrawn (the slides' `fig_solver` is unchanged). Text: Fig. 7
+  caption "matches AViT, if any"; Section 3.3 points to the appendix figure for Ra = 1e6; Appendix E's Ra = 1e10
+  paragraph cites Fig. 7 and a sentence introduces the appendix figure; its caption says Ra = 1e6. Committed with the
+  owner's edits (abstract and Introduction reworded, appendix pointers in parentheses, Heat Transport rewritten,
+  "Further Results", AI statement). 21 pages, main text ends on page 8, clean build.

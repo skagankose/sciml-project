@@ -617,7 +617,7 @@ def solver(outputs: Path, runs: pd.DataFrame, comp: pd.DataFrame, match: pd.Data
            label: str = "4h", regimes: tuple | None = None, fig_name: str = "fig_solver",
            column: bool = False, appendix: bool = False) -> list[str]:
     """Appendix figure: three regimes and the cost panel. With `regimes`, only those regimes' rollout panels, side by
-    side (the main text's version: Ra = 1e6 and 1e8, where a grid matches AViT)."""
+    side (the main text's version: Ra = 1e8 and 1e10; owner 2026-12-11, was 1e6 and 1e8)."""
     solvers = ff._solvers(outputs)
     if comp.empty or not solvers:
         return []
@@ -633,8 +633,8 @@ def solver(outputs: Path, runs: pd.DataFrame, comp: pd.DataFrame, match: pd.Data
             refs[name] = ff._subset(pd.read_parquet(d / "rollout_na.parquet").query("sigma == 0"), keys)
     ras = sorted(comp.rayleigh.unique())
     all_ras = list(ras)
-    if appendix:            # the final report's appendix: Ra = 1e10 and the cost panel (fig_solver_app)
-        ras = [r for r in ras if r > 1e9]
+    if appendix:            # the final report's appendix: Ra = 1e6 and the cost panel (fig_solver_app)
+        ras = [r for r in ras if r < 1e7]
     if regimes:
         ras = [r for r in ras if any(np.isclose(r, q) for q in regimes)]
     grids = list(rolls)                                                   # finest first
@@ -1630,8 +1630,8 @@ def main() -> int:
         written += (accuracy_cost(fc, runs, resource, out) + test_by_window(outputs, runs, out, t_on)
                     + onset_aligned(outputs, runs, out, t_on) + onset_main(outputs, runs, out, t_on)
                     + avit_main(outputs / "visuals", out)
-                    + solver(outputs, runs, comp, match, out, regimes=(1e6, 1e8), fig_name="fig_solver_main")
-                    + solver(outputs, runs, comp, match, out, regimes=(1e6, 1e8), fig_name="fig_solver_main_col",
+                    + solver(outputs, runs, comp, match, out, regimes=(1e8, 1e10), fig_name="fig_solver_main")
+                    + solver(outputs, runs, comp, match, out, regimes=(1e8, 1e10), fig_name="fig_solver_main_col",
                              column=True)
                     + solver(outputs, runs, comp, match, out, appendix=True)
                     + avit_fix(outputs, all_runs, out, rollouts_only=True)

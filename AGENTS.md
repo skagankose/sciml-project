@@ -1524,3 +1524,6 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   detailed comparison of the Nusselt-number predictions at each Rayleigh number", Table 6 "It is the slowest to run".
   Committed with the owner's edit that comments out the Section 3.3 solver time-step sentence again and names the
   CNextU-Net and TFNO matches in the Appendix E pointer. 23 pages, clean build.
+* 2026-12-11: owner's edits committed. Heat Transport now reads "In our experiments, CNextU-Net ranks second in terms of
+  VRMSE but last in heat-transport accuracy". The Section 3.3 Appendix E pointer is shortened to "More details are in
+  Appendix E". One \newpage was removed. PDF rebuilt: 22 pages, clean build, and the main text ends on page 8.

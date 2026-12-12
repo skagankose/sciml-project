@@ -498,7 +498,7 @@ Additionally, Fig.~\ref{fig:avitmain} shows the same rollout for The Well's AViT
 and is the main physical quantity of interest in Rayleigh--B\'enard convection. We averaged it over each 30-step
 rollout from developed flow and compared it with the true value. The median error is 5--7\% for AViT, 20--21\% for
 TFNO and 49\% for CNextU-Net, while the released CNextU-Net carries about twice the true heat (Table~\ref{tab:rollout}). Appendix~\ref{app:nusselt} provides a detailed comparison of the Nusselt-number predictions at each Rayleigh number. A low pointwise error does not guarantee
-the right physics, since CNextU-Net is second of our models in VRMSE but last in heat transport.
+the right physics. In our experiments, CNextU-Net ranks second in terms of VRMSE but last in heat-transport accuracy.
 
 \textbf{Limits of Each Model} (Table~\ref{tab:scalinglaw}). To find out whether data, training time or the
 architecture limits each model, we changed one factor at a time and compared validation losses. Ten times more data
@@ -550,7 +550,8 @@ times AViT's cost per forecast. At $\mathrm{Ra}=10^8$ only the full $512\times12
 times less accurate at every step. 
 % Our solver's time step, however, is up to 128 times larger than that of the code
 % that generated the data, which may contribute to this. 
-More details, together with the matches for CNextU-Net and TFNO are in Appendix~\ref{app:solver}. 
+More details are in Appendix~\ref{app:solver}. 
+% together with the matches for CNextU-Net and TFNO 
 % Our solver's time step limits this comparison, however, so Appendix~\ref{app:solver}
 % discusses it, together with the matches for CNextU-Net and TFNO.
 
@@ -611,7 +612,6 @@ network's mean over all windows and can reverse rankings, so onset and developed
 separately.
 % A low pointwise error does not by itself guarantee the right physics: CNextU-Net is second in VRMSE but last in heat transport.
 
-\newpage
 \textbf{Beyond Successful Results.} Sections~\ref{sec:results} and~\ref{sec:robust} already report three negative results.
 More data helped little, TFNO remained the least accurate model because of its Fourier modes, and at $\mathrm{Ra}=10^6$ a coarse solver grid beat
 every network. A further result that did not work out is as follows. No model beats persistence on average during onset. Copying

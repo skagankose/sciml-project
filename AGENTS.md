@@ -1527,3 +1527,22 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
 * 2026-12-11: owner's edits committed. Heat Transport now reads "In our experiments, CNextU-Net ranks second in terms of
   VRMSE but last in heat-transport accuracy". The Section 3.3 Appendix E pointer is shortened to "More details are in
   Appendix E". One \newpage was removed. PDF rebuilt: 22 pages, clean build, and the main text ends on page 8.
+* 2026-12-11: `reports/final_acl.tex`, final language and consistency review (owner chose every item except 5, 7, 9,
+  10, 17, 23, 27 and 30 of the list). Committed with the owner's own edits: the Encountered Issues appendix and the
+  inference-time line commented out, the solver-table caption shortened, "Negative Results", "the network's cost",
+  and Appendix D's intro.
+  * Errors: a full stop lost to a commented-out line (Models), the solver table's orphaned footnote marker, the Seeds
+    sentence (0.008 / 0.002 are seed standard deviations, not differences), 133-248 ms (was 249), and the two SU rates
+    explained (32 per GPU-hour, 40 for a job with eight CPU cores).
+  * Claims: TFNO's one-hour instability now has its evidence (23% of rollouts below VRMSE 1 against 60% with 10% data,
+    seed means); the released checkpoints' example rollout moved from A.2 to A.1; "This matters" -> "This may explain
+    part of the gap"; how break-even is computed; Table 5 caption names fraction and budget; field-wise data gain 3-15%
+    (TFNO velocity 3%); 83.3 GPU-hours (81.1 paid); AViT "only slightly behind" CNextU-Net at sigma 0.2.
+  * Language: stray comma, the Appendix C pointer, the VRMSE-threshold sentence without a semicolon, "reduces" for
+    "four hours" and "data" (abstract, Summary of Findings), the AI statement ("The author made every design
+    decision, approved every compute request and checked every number"), the repository footnote moved to the
+    abstract's setup sentence, "many forecasts, or forecasts in real time", Fig. 6 caption.
+  * Style: en dashes in the title and cover, title case for the remaining headings, Section 3.2's "Onset Versus
+    Developed Convection", Section 3.4 "Summary of Findings", "Fourier neural operator" in Table 1.
+  * 21 pages, main text ends on page 8, no overfull boxes or undefined references. Backup: scratchpad
+    `final_acl_before_final_review.tex`.

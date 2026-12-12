@@ -1556,3 +1556,6 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   "Further Results", AI statement). 21 pages, main text ends on page 8, clean build.
 * 2026-12-11: `reports/final_acl.tex`, Table 8 (`tab:released_tfno`) set in `\small` like Table 7 (was 10.5 pt) (owner).
   Committed with the owner's edits to the check-in response (pointers out of parentheses). 21 pages, clean build.
+* 2026-12-11: `reports/final_acl.tex`, Fig. 10 (`fig_avit_fix_rollouts`, Appendix A.2) redrawn with its two panels at
+  equal width (owner): `avit_fix(rollouts_only=True)` uses a 1 x 2 grid (was 2/3 and 1/3), panel (a)'s title at 7.5 pt
+  like (b). The slides' `fig_avit_fix` is unchanged. 21 pages, clean build.

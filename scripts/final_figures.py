@@ -1181,7 +1181,7 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
 
     if rollouts_only:
         fig = plt.figure(figsize=(FULL, 2.45))
-        bottom = GridSpec(1, 3, figure=fig, wspace=0.42)
+        bottom = GridSpec(1, 2, figure=fig, wspace=0.22)   # two panels of equal width (owner, 2026-12-11)
     else:
         fig = plt.figure(figsize=(FULL, 3.9))
         gs = GridSpec(2, 1, figure=fig, height_ratios=[0.62, 1.0], hspace=0.55)
@@ -1216,8 +1216,8 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
             km.append(kaplan_meier([failure_step(v.values, threshold) for _, v in piv.iterrows()], piv.shape[1]))
         return dev, np.mean(km, axis=0)
 
-    a = fig.add_subplot(bottom[0, :2])
-    b = fig.add_subplot(bottom[0, 2])
+    a = fig.add_subplot(bottom[0, 0] if rollouts_only else bottom[0, :2])
+    b = fig.add_subplot(bottom[0, 1] if rollouts_only else bottom[0, 2])
     for frac in FRACS:
         tables = ff._load(ff.evaluated_runs(runs, outputs, fraction=frac), "rollout", label)
         for m in ("cnext_unet", "avit", "avit_fixed"):
@@ -1234,7 +1234,7 @@ def avit_fix(outputs: Path, runs: pd.DataFrame, out: Path, label: str = "4h", th
         a.plot(dev.index, dev.values, **PERSIST_LINE)
         b.step(np.arange(0, len(km) + 1), np.r_[1.0, km], where="post", **PERSIST_LINE)
     pa, pb = ("(a)", "(b)") if rollouts_only else ("(d)", "(e)")
-    a.set_title(f"{pa} Rollout error from frames 80 and 140", loc="left")
+    a.set_title(f"{pa} Rollout error from frames 80 and 140", loc="left", **({"fontsize": 7.5} if rollouts_only else {}))
     a.set_ylabel("Rollout VRMSE")
     a.set_ylim(0, 1.0)
     b.set_title(f"{pb} Rollouts below VRMSE {threshold:g}, all starts", loc="left", fontsize=7.5)

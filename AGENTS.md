@@ -1498,3 +1498,12 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   Section 3.1's two paragraphs shortened. The main text ends on page 8; 22 pages, clean build. Wording left for the
   owner: "matches to AViT's performance" and "that are CNextU-Net" (abstract); a missing full stop and verb in
   "Table 2) Details of pipeline check described in Appendix A" (Section 3.1).
+* 2026-12-11: `reports/final_acl.tex`, wording fixes (owner).
+  * Abstract: "namely CNextU-Net, TFNO and AViT"; "not even the full grid matches AViT".
+  * Section 3.1: "Table 2). Appendix A describes the pipeline check."
+  * Section 3.2: a missing full stop before the spectra sentence, "Additionally", and "Appendix G".
+  * Finding (4), in the abstract and Significant Findings, now names developed convection. Its 35% and 3-5% are
+    developed-convection numbers; over all windows four hours instead of one lower CNextU-Net's error by 81%.
+  * Impact of More Data: the 1.32 -> 1.28 sentence shortened with the same numbers, to keep 8 pages.
+  * Checked every abstract finding against Sections 3.1-3.4; notes in the reply. Main text ends on page 8; 22 pages,
+    clean build.

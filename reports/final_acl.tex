@@ -113,15 +113,15 @@
 \twocolumn % back to two columns; no title block here, since the cover carries the title and author
 
 \begin{abstract}
-Neural networks offer fast surrogates for costly numerical flow simulations, but their practical value depends on the accuracy they can achieve with limited training data and compute. The Well~\cite{ohana2024well}, a major benchmark for neural forecasting of physical systems, evaluates architectures under a single large training budget, leaving their performance under resource constraints unclear. To address this gap, we compare three model families evaluated in The Well that are CNextU-Net, TFNO and AViT, for forecasting Rayleigh--B\'enard convection using 10\% or 100\% of the training trajectories and one or four hours of training on a single GPU. Our main findings are the following. (1) The Well's code contains two errors. Its released TFNO was trained
+Neural networks offer fast surrogates for costly numerical flow simulations, but their practical value depends on the accuracy they can achieve with limited training data and compute. The Well~\cite{ohana2024well}, a major benchmark for neural forecasting of physical systems, evaluates architectures under a single large training budget, leaving their performance under resource constraints unclear. To address this gap, we compare three model families evaluated in The Well, namely CNextU-Net, TFNO and AViT, for forecasting Rayleigh--B\'enard convection using 10\% or 100\% of the training trajectories and one or four hours of training on a single GPU. Our main findings are the following. (1) The Well's code contains two errors. Its released TFNO was trained
 without its Fourier layers, and its 2-D AViT attends along only one axis. (2) Once corrected, AViT is the most
 accurate and most stable model at both budgets and both data fractions, and trained on 10\% of the data it
 outperforms the other two families trained on all of it. (3) Errors during the onset of convection
 dominate averages over all forecast windows and can reverse rankings, so we report onset and developed convection
-separately. (4) Four hours of training instead of one reduce the error
+separately. (4) Four hours of training instead of one reduce the error in developed convection
 by up to 35\%, whereas ten times more data reduce it by only 3--5\%.
 (5) CNextU-Net is the most robust to noisy inputs, and TFNO gives the fastest single forecast.\footnote{The code to reproduce all results is available at \url{https://github.com/skagankose/sciml-project}.} (6) A numerical solver on a coarse grid matches the best network at $\mathrm{Ra}=10^6$ for about three
-times its cost per forecast, but at $\mathrm{Ra}=10^{10}$ not even the full grid matches to AViT's performance.
+times its cost per forecast, but at $\mathrm{Ra}=10^{10}$ not even the full grid matches AViT.
 \end{abstract}
 
 \section{Introduction}
@@ -266,7 +266,7 @@ developed convection (Table~\ref{tab:onsetsplit}).
 
 \textbf{The Well's Released TFNO.} When run through our pipeline, The Well's released checkpoints reproduce their
 published test scores (0.669 and 0.663 against the published 0.670 and 0.657,
-Table~\ref{tab:test}) Details of pipeline check described in Appendix~\ref{app:upstream}. The released TFNO, however, does
+Table~\ref{tab:test}). Appendix~\ref{app:upstream} describes the pipeline check. The released TFNO, however, does
 so only with the forward pass it was trained with, which skipped its Fourier layers. Without these layers it is
 effectively a per-pixel network that cannot move structures across the grid, and in developed convection its error
 is close to that of persistence (0.193 against 0.229). A matching benchmark score
@@ -360,8 +360,8 @@ data fractions. In developed convection its error is 0.043 with 100\% of the dat
 CNextU-Net and about 0.11 for TFNO. Even when trained on only 10\% of the data (0.045), AViT is more accurate than the
 other two models trained on all of it. TFNO's larger error is most likely architectural. Its Fourier layers keep only the coarsest modes
 ($|k_x|\le12.6$), whereas most of the change from one frame to the next occurs at finer scales, so its forecasts are
-too smooth, as the blurred plumes in Fig.~\ref{fig:snapshots} show (Appendix~\ref{app:spectrum} gives the energy
-spectra). 
+too smooth, as the blurred plumes in Fig.~\ref{fig:snapshots} show. Appendix~\ref{app:spectrum} gives the energy
+spectra. 
 % and Appendix~\ref{app:scaling} in the training and validation losses). 
 Finally, ten times more data lowers the
 developed-convection error by only 3--5\%, whereas four hours of training instead of one lowers it by up to 35\%.
@@ -461,8 +461,8 @@ be limited by data in developed convection. Fig.~\ref{fig:scaling}a shows this d
 flat across data fractions, while for CNextU-Net and AViT the one-hour and four-hour curves lie far apart. The
 validation losses (as shown later in Table~\ref{tab:scalinglaw}) lead to the same conclusion.
 Over 30-step rollouts from developed flow, more data helps slightly, reducing the error by 6\% for AViT, 3.5\% for
-TFNO and 1.7\% for CNextU-Net (Fig.~\ref{fig:scaling}c). It also does not close the gap to the released CNextU-Net in
-developed convection, since our CNextU-Net's error only falls from 1.32 to 1.28 times the released model's.
+TFNO and 1.7\% for CNextU-Net (Fig.~\ref{fig:scaling}c). It also leaves our CNextU-Net at 1.28 times the
+released CNextU-Net's error in developed convection (1.32 with 10\% of the data).
 
 \textbf{Rollouts} (Table~\ref{tab:rollout}, Fig.~\ref{fig:rollouts}). The models were trained to predict one step
 ahead from true frames. In a rollout, however, they receive their own slightly wrong outputs as inputs,
@@ -491,7 +491,7 @@ After one hour of training, AViT is already the most stable model, with 74--76\%
 AViT follows the true plumes most closely, including their positions. CNextU-Net reproduces the plumes but not all
 of their exact positions, while TFNO blurs them and builds a spurious warm layer along the bottom wall. 
 % The Well's AViT as released breaks instead into vertical strips 16 pixels wide
-Additionaly, Fig.~\ref{fig:avitmain} shows the same rollout for The Well's AViT as released.
+Additionally, Fig.~\ref{fig:avitmain} shows the same rollout for The Well's AViT as released.
 % , whose vertical strips are explained in Appendix~\ref{app:avit}.
 
 \textbf{Heat Transport.} The Nusselt number measures the heat carried across the layer relative to pure conduction
@@ -509,7 +509,7 @@ validation loss 1.16--1.21 times their training loss (1.45--1.47 with 10\% of th
 capacity to fit the data, and since their loss still falls with more training, they are limited by training time.
 TFNO's loss, in contrast, is high even on its own training windows, and its validation loss is only 1.06 times its
 training loss (1.13 with 10\% of the data). TFNO is therefore
-limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes. More details of this analysis can be found  in appendix~\ref{app:scaling}.
+limited by its capacity, which is consistent with its Fourier layers keeping only the coarsest modes. More details of this analysis can be found in Appendix~\ref{app:scaling}.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -604,7 +604,7 @@ and of the solver. AViT is the strongest model overall, while CNextU-Net and TFN
 noisy inputs and for the fastest single forecast. Three findings go beyond the choice of model. First, The
 Well's code contains two errors (Section~\ref{sec:pipeline}). Its released TFNO was trained without its Fourier
 layers, and its 2-D AViT attends along only one axis, which made AViT the least stable model until corrected.
-Second, four hours of training instead of one reduce the error by up to 35\%, whereas ten times more data reduce it
+Second, four hours of training instead of one reduce the developed-convection error by up to 35\%, whereas ten times more data reduce it
 by only 3--5\% (Section~\ref{sec:results}). Third, errors during the onset of convection make up 61--87\% of each
 network's mean over all windows and can reverse rankings, so onset and developed convection must be reported
 separately.

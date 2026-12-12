@@ -664,13 +664,13 @@ between models.
 We followed each of the five check-in answers. (1) The solver ran on three regimes and six grids. It is
 matched against AViT in Section~\ref{sec:robust} and against CNextU-Net in Appendix~\ref{app:solver}, where the
 $128\times32$ and $256\times64$ grids match CNextU-Net at $\mathrm{Ra}=10^6$ and $10^8$. (2) The rollout-averaged
-Nusselt number is compared with the truth for each Rayleigh number (Section~\ref{sec:results}, with the per-regime
-table in Appendix~\ref{app:nusselt}). (3) No full-length TFNO was trained. Appendix~\ref{app:tfno} documents the
+Nusselt number is compared with the truth for each Rayleigh number in Section~\ref{sec:results}, with the per-regime
+table in Appendix~\ref{app:nusselt}. (3) No full-length TFNO was trained. Appendix~\ref{app:tfno} documents the
 released TFNO's error, and the released CNextU-Net is the full-data reference. (4) Instead of a fixed frame 50, the onset
 cut is set dynamically for each trajectory, at the first frame where its kinetic energy reaches 10\% of its
-developed level (Section~\ref{sec:setup}). The fixed cut at frame 50 is kept as a check in Table~\ref{tab:onsetsplit}
+developed level in Section~\ref{sec:setup}. The fixed cut at frame 50 is kept as a check in Table~\ref{tab:onsetsplit}
 and changes no ranking. (5) Physical-field VRMSE is the main metric, and
-the paper protocol is used only for comparisons with the paper (Appendix~\ref{app:metrics} compares the two).
+the paper protocol is used only for comparisons with the paper and Appendix~\ref{app:metrics} compares the two.
 
 \subsection*{Use of AI Tools}
 % \addcontentsline{toc}{subsection}{Use of AI Tools}
@@ -738,7 +738,7 @@ less accurate than persistence by step 30 (buoyancy VRMSE 0.64 against 0.55).
 
 \begin{table}[!htbp]
 \vspace{8pt} % more space between the text and Table 7 (owner, 2026-12-08)
-\centering\fontsize{10.5pt}{12.6pt}\selectfont % between \small and the body size (owner)
+\centering\small % same size as Table 7 (owner, 2026-12-11)
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 & \multicolumn{3}{c}{\shortstack{One-step VRMSE\\(physical fields)}} & \multicolumn{2}{c}{\shortstack{Rollout from frame 0\\(paper protocol)}} \\

@@ -1554,3 +1554,5 @@ ewpage` before Section 4): Table 6 now defined just before Section 3.4, so it la
   paragraph cites Fig. 7 and a sentence introduces the appendix figure; its caption says Ra = 1e6. Committed with the
   owner's edits (abstract and Introduction reworded, appendix pointers in parentheses, Heat Transport rewritten,
   "Further Results", AI statement). 21 pages, main text ends on page 8, clean build.
+* 2026-12-11: `reports/final_acl.tex`, Table 8 (`tab:released_tfno`) set in `\small` like Table 7 (was 10.5 pt) (owner).
+  Committed with the owner's edits to the check-in response (pointers out of parentheses). 21 pages, clean build.
